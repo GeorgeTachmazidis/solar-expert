@@ -1,0 +1,1911 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Solar Expert — Ηλιακή Τροχιά</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:hsl(222 47% 6%); --fg:hsl(210 40% 96%);
+    --card:hsl(222 40% 9%); --card2:hsl(222 38% 11%);
+    --primary:hsl(43 96% 56%); --primary-fg:hsl(222 47% 6%);
+    --accent:hsl(25 95% 53%);
+    --secondary:hsl(217 33% 17%); --muted:hsl(217 33% 14%);
+    --muted-fg:hsl(215 20% 62%); --border:hsl(217 33% 18%);
+    --sidebar:hsl(222 40% 8%);
+    --green:hsl(142 71% 45%); --red:hsl(0 84% 62%); --sky:hsl(199 89% 55%);
+    --radius:12px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; color:var(--fg); min-height:100vh;
+    font-family:'Inter',system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+    background:
+      radial-gradient(900px 520px at 82% -8%, rgba(245,158,11,.16), transparent 62%),
+      radial-gradient(820px 560px at 8% 0%, rgba(14,165,233,.13), transparent 60%),
+      linear-gradient(180deg, hsl(222 47% 7%) 0%, hsl(222 47% 6%) 46%, hsl(224 52% 5%) 100%);
+    background-attachment:fixed;
+  }
+  ::selection{background:rgba(245,158,11,.42); color:#fff}
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-track{background:hsl(222 40% 8%)}
+  ::-webkit-scrollbar-thumb{background:hsl(217 33% 24%);border:2px solid hsl(222 40% 8%);border-radius:999px}
+  .mono{font-family:'JetBrains Mono',monospace}
+  button{font-family:inherit; cursor:pointer}
+  input,select{font-family:inherit}
+  .layout{display:flex; min-height:100vh}
+  .sidebar{
+    width:288px; flex:0 0 288px; position:sticky; top:0; height:100vh; height:100dvh;
+    background:color-mix(in srgb, var(--sidebar) 96%, transparent);
+    backdrop-filter:blur(14px); border-right:1px solid var(--border);
+    display:flex; flex-direction:column; z-index:40;
+  }
+  .brand{display:flex; align-items:center; gap:10px; padding:16px; border-bottom:1px solid var(--border)}
+  .brand .mark{width:34px;height:34px;border-radius:9px;background:rgba(245,176,20,.15);display:flex;align-items:center;justify-content:center;color:var(--primary);flex:0 0 auto}
+  .brand h1{font-size:15px; margin:0; letter-spacing:-.01em}
+  .brand p{margin:1px 0 0; font-size:11px; color:var(--muted-fg)}
+  .brand .close-btn{margin-left:auto; display:none}
+  .controls{overflow-y:auto; padding:16px; flex:1}
+  .section{margin-bottom:24px}
+  .section>h2{display:flex; align-items:center; gap:7px; font-size:11.5px; font-weight:700;
+    letter-spacing:.09em; text-transform:uppercase; color:hsl(210 40% 85%); margin:0 0 12px}
+  .section>h2 svg{color:var(--primary); flex:0 0 auto}
+  .section .body{padding-left:21px; display:flex; flex-direction:column; gap:13px}
+  .ctl-head{display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:2px}
+  .ctl-head label{font-size:12.5px; color:hsl(215 25% 78%)}
+  .ctl-head output{font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:600; color:var(--primary);
+    background:rgba(245,176,20,.1); border:1px solid rgba(245,176,20,.22); padding:1px 7px; border-radius:6px; white-space:nowrap}
+  input[type=range]{-webkit-appearance:none; appearance:none; width:100%; height:30px; background:transparent; margin:0; cursor:pointer}
+  input[type=range]::-webkit-slider-runnable-track{height:5px; border-radius:3px; background:hsl(217 33% 22%)}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:19px; height:19px; border-radius:50%;
+    background:var(--primary); border:2.5px solid hsl(222 47% 10%); margin-top:-7px; box-shadow:0 1px 6px rgba(0,0,0,.55)}
+  input[type=range]::-moz-range-track{height:5px; border-radius:3px; background:hsl(217 33% 22%)}
+  input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:var(--primary);border:2.5px solid hsl(222 47% 10%)}
+  input[type=range]:focus-visible{outline:2px solid var(--primary); outline-offset:2px; border-radius:6px}
+  .text-input, select.text-input{
+    width:100%; min-height:38px; padding:7px 10px; font-size:13px; color:var(--fg);
+    background:color-mix(in srgb, var(--secondary) 55%, transparent);
+    border:1px solid var(--border); border-radius:8px; outline:none;
+  }
+  .text-input:focus{border-color:rgba(245,176,20,.55)}
+  select.text-input{appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 10px center; padding-right:30px}
+  .row{display:flex; gap:8px; align-items:center}
+  .row .grow{flex:1; min-width:0}
+  .field-label{font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted-fg); font-weight:600; white-space:nowrap}
+  .num-input{width:96px; flex:0 0 auto; font-family:'JetBrains Mono',monospace}
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:7px;
+    min-height:38px; padding:7px 14px; font-size:13px; font-weight:600;
+    color:var(--fg); background:color-mix(in srgb, var(--card2) 85%, transparent);
+    border:1px solid var(--border); border-radius:9px; transition:background .15s, border-color .15s;
+  }
+  .btn:hover{border-color:hsl(217 33% 30%); background:var(--secondary)}
+  .btn.primary{background:rgba(245,176,20,.14); color:var(--primary); border-color:rgba(245,176,20,.3)}
+  .btn.primary:hover{background:rgba(245,176,20,.22)}
+  .btn.small{min-height:34px; font-size:12px; padding:5px 11px}
+  .btn.icon{width:38px; padding:0; flex:0 0 auto}
+  .btn:disabled{opacity:.55; cursor:wait}
+  .geo-msg{font-size:11.5px; color:var(--muted-fg); margin:0}
+  .geo-msg:empty{display:none}
+  .hint{font-size:11px; color:hsl(215 20% 48%); text-align:center; margin:2px 0 0; line-height:1.5}
+  .spin{animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .overlay{display:none}
+  main{flex:1; min-width:0; padding:22px 24px 40px; max-width:1440px; margin:0 auto; width:100%}
+  .page-head{display:flex; align-items:flex-start; gap:12px; margin-bottom:18px}
+  .page-head h2{font-size:25px; margin:0; letter-spacing:-.02em; display:flex; align-items:center; gap:9px}
+  .page-head h2 svg{color:var(--primary)}
+  .page-head p{margin:3px 0 0; font-size:13px; color:var(--muted-fg)}
+  .page-head .spacer{flex:1}
+  .menu-btn{display:none}
+  .metrics{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:18px}
+  .pm-row{display:flex; align-items:center; gap:7px}
+  .pm-row input[type=range]{flex:1; min-width:0}
+  .pm-btn{width:34px; height:34px; flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center;
+    font-size:17px; font-weight:700; line-height:1; color:var(--muted-fg);
+    background:color-mix(in srgb, var(--secondary) 55%, transparent);
+    border:1px solid var(--border); border-radius:8px; transition:background .15s,color .15s,border-color .15s}
+  .pm-btn:hover{color:var(--primary); border-color:rgba(245,176,20,.4); background:rgba(245,176,20,.1)}
+  .pm-btn:active{transform:scale(.96)}
+  .segmented{display:flex; gap:3px; padding:3px; background:color-mix(in srgb, var(--secondary) 55%, transparent);
+    border:1px solid var(--border); border-radius:10px}
+  .segmented button{flex:1; min-height:36px; border:0; border-radius:7px; background:transparent;
+    color:var(--muted-fg); font-size:12.5px; font-weight:700}
+  .segmented button.active{background:rgba(245,176,20,.16); color:var(--primary)}
+  .shade-result{background:rgba(245,176,20,.08); border:1px solid rgba(245,176,20,.25);
+    border-radius:9px; padding:10px 12px; font-size:12.5px; line-height:1.55; color:hsl(215 25% 84%)}
+  .shade-result b{color:var(--primary); font-family:'JetBrains Mono',monospace}
+  .shade-noon{font-size:12px; line-height:1.55; color:hsl(215 25% 78%); margin:0}
+  .shade-noon b{color:#fca5a5}
+  .card-head{display:flex; align-items:flex-start; justify-content:space-between; gap:12px}
+  .annual-total{text-align:right; flex:0 0 auto}
+  .annual-total .v{font-family:'JetBrains Mono',monospace; font-size:19px; font-weight:700; line-height:1.1}
+  .annual-total .s{font-size:11px; color:var(--muted-fg); margin-top:2px}
+  .sc-box{margin-top:11px; border-radius:9px; padding:10px 12px; display:flex;
+    align-items:center; justify-content:space-between; gap:10px; font-size:13px}
+  .sc-box .val{font-family:'JetBrains Mono',monospace; font-weight:700; white-space:nowrap}
+  .sc-box.good{background:rgba(34,197,94,.1)} .sc-box.good .val{color:#4ade80}
+  .sc-box.bad{background:rgba(239,68,68,.1)} .sc-box.bad .val{color:#f87171}
+  .sc-box.same{background:color-mix(in srgb, var(--secondary) 60%, transparent)} .sc-box.same .val{color:var(--muted-fg)}
+  .feature{display:flex; gap:11px; padding:11px 12px; border-radius:9px;
+    background:color-mix(in srgb, var(--secondary) 42%, transparent); margin-bottom:8px}
+  .feature svg{color:var(--primary); flex:0 0 auto; margin-top:2px}
+  .feature .t{font-size:13px; font-weight:700; color:var(--fg)}
+  .feature .d{font-size:12.5px; color:var(--muted-fg); line-height:1.5; margin-top:1px}
+  .chips{display:flex; flex-wrap:wrap; gap:7px; margin:8px 0 4px}
+  .chip{font-family:'JetBrains Mono',monospace; font-size:11px; padding:4px 10px; border-radius:999px;
+    background:color-mix(in srgb, var(--secondary) 65%, transparent); color:var(--muted-fg)}
+  .proj-row{display:flex; align-items:center; gap:9px; border:1px solid var(--border);
+    border-radius:9px; padding:9px 11px; margin-bottom:8px}
+  .proj-row .grow{flex:1; min-width:0}
+  .proj-row .name{font-size:13.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .proj-row .date{font-size:11px; color:var(--muted-fg)}
+  .export-opt{width:100%; display:flex; align-items:center; gap:13px; text-align:left;
+    padding:14px; border-radius:10px; border:1px solid var(--border);
+    background:color-mix(in srgb, var(--secondary) 40%, transparent); color:var(--fg); margin-bottom:10px}
+  .export-opt:hover{background:var(--secondary)}
+  .export-opt .t{font-size:14px; font-weight:700}
+  .export-opt .d{font-size:12px; color:var(--muted-fg); margin-top:2px}
+  .export-opt .ic{width:38px; height:38px; border-radius:9px; display:flex; align-items:center; justify-content:center; flex:0 0 auto}
+  .metric{background:color-mix(in srgb, var(--card) 88%, transparent); border:1px solid var(--border);
+    border-radius:var(--radius); padding:13px 15px; min-width:0}
+  .metric .k{display:flex; align-items:center; gap:6px; font-size:11px; font-weight:600;
+    letter-spacing:.06em; text-transform:uppercase; color:var(--muted-fg); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .metric .k svg{flex:0 0 auto}
+  .metric .v{font-family:'JetBrains Mono',monospace; font-size:23px; font-weight:600; margin-top:5px; letter-spacing:-.02em; white-space:nowrap}
+  .metric .v small{font-size:12.5px; color:var(--muted-fg); font-weight:500}
+  .metric .s{font-size:11.5px; color:var(--muted-fg); margin-top:2px}
+  .metric.amber .k svg{color:var(--primary)} .metric.orange .k svg{color:var(--accent)}
+  .metric.green .k svg{color:var(--green)} .metric.sky .k svg{color:var(--sky)}
+  .metric .v.bad{color:var(--red)} .metric .v.good{color:var(--green)}
+  .grid-main{display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); gap:18px; margin-bottom:18px}
+  .grid-annual{display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); gap:18px}
+  .col{display:flex; flex-direction:column; gap:18px; min-width:0}
+  .card{background:color-mix(in srgb, var(--card) 88%, transparent); border:1px solid var(--border);
+    border-radius:var(--radius); padding:16px 18px; min-width:0}
+  .card>h3{font-size:14px; margin:0 0 3px; letter-spacing:-.01em; display:flex; align-items:center; gap:8px}
+  .card>h3 svg{color:var(--primary)}
+  .card>.sub{font-size:12px; color:var(--muted-fg); margin:0 0 12px}
+  .sky-card{padding:0; overflow:hidden; position:relative}
+  .sky-wrap{position:relative; width:100%; aspect-ratio:800/520; background:#08111f}
+  .sky-wrap svg.scene{position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:pan-y}
+  .play-btn{position:absolute; right:12px; top:12px; z-index:5; display:inline-flex; align-items:center; gap:7px;
+    min-height:40px; padding:8px 15px; border-radius:999px; border:1px solid rgba(255,255,255,.22);
+    background:rgba(2,6,23,.58); color:#fff; font-size:13px; font-weight:700; backdrop-filter:blur(6px);
+    box-shadow:0 4px 16px rgba(0,0,0,.4)}
+  .play-btn:hover{background:rgba(2,6,23,.75)}
+  .play-btn.playing{background:rgba(245,176,20,.9); color:hsl(222 47% 8%); border-color:transparent}
+  .sky-tip{position:absolute; z-index:6; pointer-events:none; transform:translate(-50%,-150%);
+    background:rgba(10,15,30,.95); border:1px solid rgba(245,176,20,.4); color:var(--fg);
+    font-family:'JetBrains Mono',monospace; font-size:12px; padding:5px 10px; border-radius:8px;
+    white-space:nowrap; display:none; box-shadow:0 6px 18px rgba(0,0,0,.45)}
+  @keyframes se-beam-flow{to{stroke-dashoffset:-46}}
+  @keyframes se-sun-spin{to{transform:rotate(360deg)}}
+  @keyframes se-cloud-drift{from{transform:translateX(-34px)}to{transform:translateX(46px)}}
+  @keyframes se-twinkle{0%,100%{opacity:.25}50%{opacity:1}}
+  @keyframes se-glint{0%{transform:translateX(-260px) skewX(-18deg)}55%,100%{transform:translateX(300px) skewX(-18deg)}}
+  .se-beam{stroke-dasharray:13 10; animation:se-beam-flow 1.15s linear infinite}
+  .se-sun-rays{transform-box:fill-box; transform-origin:center; animation:se-sun-spin 46s linear infinite}
+  .se-cloud{animation:se-cloud-drift ease-in-out infinite alternate}
+  .se-star{animation:se-twinkle 2.8s ease-in-out infinite}
+  .se-glint{animation:se-glint 3.8s ease-in-out infinite}
+  .info-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px 16px}
+  .info-item .k{font-size:11px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--muted-fg)}
+  .info-item .v{font-family:'JetBrains Mono',monospace; font-size:19px; font-weight:600; margin-top:3px}
+  .info-item .v small{font-size:12px; color:var(--muted-fg)}
+  .eff-bar{height:7px; border-radius:4px; background:hsl(217 33% 18%); overflow:hidden; margin-top:7px}
+  .eff-bar>div{height:100%; border-radius:4px; background:linear-gradient(90deg,var(--accent),var(--primary)); transition:width .18s ease}
+  .months{display:flex; align-items:flex-end; gap:5px; height:190px; padding-top:20px}
+  .month{flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end}
+  .month .mv{font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--muted-fg); margin-bottom:4px; white-space:nowrap}
+  .month .bar{width:100%; max-width:44px; border-radius:5px 5px 2px 2px; min-height:3px;
+    background:hsl(43 96% 56% / .35); transition:height .25s ease}
+  .month.now .bar{background:hsl(43 96% 56%); box-shadow:0 0 14px rgba(245,176,20,.45)}
+  .month.now .mv{color:var(--primary); font-weight:700}
+  .month .ml{font-size:11px; color:var(--muted-fg); margin-top:7px}
+  .month.now .ml{color:var(--fg); font-weight:700}
+  .kv{display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding:7px 0; border-bottom:1px dashed hsl(217 33% 20%)}
+  .kv:last-child{border-bottom:none}
+  .kv .k{font-size:13px; color:hsl(215 25% 78%)}
+  .kv .v{font-family:'JetBrains Mono',monospace; font-size:15px; font-weight:600; white-space:nowrap}
+  .kv .v small{font-size:11.5px; color:var(--muted-fg)}
+  .kv.big .v{font-size:21px; color:var(--primary)}
+  .verdict{margin-top:11px; font-size:13px; line-height:1.55; background:rgba(245,176,20,.08);
+    border:1px solid rgba(245,176,20,.2); border-radius:9px; padding:10px 12px}
+  .verdict:empty{display:none}
+  dialog{border:1px solid var(--border); background:hsl(222 40% 10%); color:var(--fg);
+    border-radius:16px; padding:0; max-width:min(560px, calc(100vw - 32px)); width:100%;
+    box-shadow:0 24px 70px rgba(0,0,0,.6)}
+  dialog::backdrop{background:rgba(2,6,17,.72); backdrop-filter:blur(3px)}
+  .dlg-body{padding:22px 24px; max-height:min(78dvh, 720px); overflow-y:auto}
+  .dlg-body h3{margin:0 0 12px; font-size:18px}
+  .dlg-body p, .dlg-body li{font-size:13.5px; line-height:1.65; color:hsl(215 25% 82%)}
+  .dlg-body ul{padding-left:19px; margin:8px 0}
+  .dlg-body b{color:var(--fg)}
+  .dlg-foot{display:flex; justify-content:flex-end; padding:0 24px 20px}
+  .chart-svg{width:100%; height:auto; display:block}
+  @media (max-width:1180px){
+    .grid-main,.grid-annual{grid-template-columns:1fr}
+    .metrics{grid-template-columns:repeat(2,1fr)}
+  }
+  @media (max-width:900px){
+    body{overflow-x:clip}
+    .sidebar{position:fixed; left:0; top:0; display:none;
+      box-shadow:24px 0 60px rgba(0,0,0,.5); width:min(300px,86vw); flex-basis:auto}
+    .sidebar.open{display:flex; animation:drawer-in .28s ease}
+    @keyframes drawer-in{from{transform:translateX(-100%)}to{transform:translateX(0)}}
+    .brand .close-btn{display:inline-flex}
+    .overlay{display:none; position:fixed; left:0; top:0; width:100%; height:100%;
+      background:rgba(2,6,17,.6); z-index:39}
+    .overlay.show{display:block}
+    .menu-btn{display:inline-flex}
+    main{padding:16px 14px calc(34px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+    .page-head{flex-wrap:wrap}
+    .page-head .head-title{flex:1 1 calc(100% - 62px); min-width:0}
+    .page-head .spacer{display:none}
+    .page-head .btn:not(.menu-btn){flex:1 1 140px; min-height:42px}
+    .page-head h2{font-size:21px}
+    .metrics{grid-template-columns:repeat(2,1fr); gap:10px}
+    .metric .v{font-size:20px}
+    .months{height:160px; gap:3px}
+    .month .mv{font-size:9px}
+    .month .ml{font-size:10px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    .se-beam,.se-sun-rays,.se-cloud,.se-star,.se-glint{animation:none}
+    .sidebar.open{animation:none}
+  }
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b1226">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Solar Expert">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar" id="sidebar" aria-label="Ρυθμίσεις">
+    <div class="brand">
+      <div class="mark" aria-hidden="true">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </div>
+      <div><h1>Solar Expert</h1><p>Ηλιακή Τροχιά</p></div>
+      <button class="btn icon close-btn" id="closeSidebar" aria-label="Κλείσιμο ρυθμίσεων">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="controls" id="controls">
+      <section class="section">
+        <h2><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>Τοποθεσία</h2>
+        <div class="body">
+          <div class="row">
+            <input class="text-input grow" id="cityInput" type="text" placeholder="π.χ. Θεσσαλονίκη, Paris…" autocomplete="off">
+            <button class="btn icon primary" id="geoBtn" aria-label="Αναζήτηση πόλης">
+              <svg id="geoIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+            </button>
+          </div>
+          <p class="geo-msg" id="geoMsg" role="status"></p>
+          <div class="ctl">
+            <div class="ctl-head"><label for="in-lat">Γεωγρ. Πλάτος (°)</label><output id="out-lat"></output></div>
+            <input type="range" id="in-lat" min="-60" max="65" step="0.1">
+          </div>
+        </div>
+      </section>
+      <section class="section">
+        <h2><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="1"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M8 10h.01M16 10h.01M12 10h.01M8 14h.01M16 14h.01M12 14h.01"/></svg>Σκίαση</h2>
+        <div class="body">
+          <div class="segmented" role="group" aria-label="Τρόπος εισαγωγής σκίασης">
+            <button type="button" id="shadeModeMetres" class="active">Με μέτρα</button>
+            <button type="button" id="shadeModeAngle">Με γωνία</button>
+          </div>
+          <div id="shadeMetres">
+            <div class="ctl">
+              <div class="ctl-head"><label for="in-panelHeightM">Ύψος πάνελ (μ)</label><output id="out-panelHeightM"></output></div>
+              <input type="range" id="in-panelHeightM" min="0" max="40" step="0.5">
+            </div>
+            <div class="ctl" style="margin-top:13px">
+              <div class="ctl-head"><label for="in-obstacleHeightM">Ύψος εμποδίου (μ)</label><output id="out-obstacleHeightM"></output></div>
+              <input type="range" id="in-obstacleHeightM" min="0" max="60" step="0.5">
+            </div>
+            <div class="ctl" style="margin-top:13px">
+              <div class="ctl-head"><label for="in-obstacleDistanceM">Απόσταση εμποδίου (μ)</label><output id="out-obstacleDistanceM"></output></div>
+              <input type="range" id="in-obstacleDistanceM" min="1" max="200" step="1">
+            </div>
+            <div class="shade-result" id="shadeResult" style="margin-top:13px"></div>
+            <button class="btn small" id="shadePresetBtn" style="width:100%;margin-top:10px">
+              Παράδειγμα: 6όροφη απέναντι, εγώ σε 2όροφη
+            </button>
+            <p class="hint" style="text-align:left">Το ύψος μόνο του σχεδόν δεν αλλάζει τη γεωμετρία του ήλιου (στα 30μ ο ορίζοντας κατεβαίνει μόλις 0,18°). Μετράει μέσω της σκίασης: όσο ψηλότερα είσαι, τόσο μικρότερη γωνία «πιάνει» το απέναντι κτίριο.</p>
+          </div>
+          <div id="shadeAngle" hidden>
+            <div class="ctl">
+              <div class="ctl-head"><label for="in-obstacleH">Γωνία σκίασης (°)</label><output id="out-obstacleH"></output></div>
+              <input type="range" id="in-obstacleH" min="0" max="45" step="1">
+            </div>
+            <p class="hint" style="text-align:left">Αν ξέρεις ήδη τη γωνία μέχρι την οποία το εμπόδιο κόβει τον ουρανό, βάλε την κατευθείαν.</p>
+          </div>
+          <p class="shade-noon" id="shadeNoon"></p>
+          <div class="ctl">
+            <div class="ctl-head"><label for="in-obstacle2H">2ο Εμπόδιο — Ύψος (°)</label><output id="out-obstacle2H"></output></div>
+            <input type="range" id="in-obstacle2H" min="0" max="45" step="1">
+          </div>
+          <div id="obstacle2Extra" hidden>
+            <div class="ctl">
+              <div class="ctl-head"><label for="in-obstacle2Az">2ο Εμπόδιο — Αζιμούθιο (°)</label><output id="out-obstacle2Az"></output></div>
+              <input type="range" id="in-obstacle2Az" min="0" max="359" step="1">
+            </div>
+            <div class="ctl" style="margin-top:13px">
+              <div class="ctl-head"><label for="in-obstacle2Width">2ο Εμπόδιο — Πλάτος (°)</label><output id="out-obstacle2Width"></output></div>
+              <input type="range" id="in-obstacle2Width" min="5" max="60" step="5">
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="section">
+        <h2><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg>Σύστημα &amp; Οικονομία</h2>
+        <div class="body">
+          <select class="text-input" id="in-mode" aria-label="Τύπος συστήματος">
+            <option value="pv">Φωτοβολταϊκό (Ρεύμα)</option>
+            <option value="thermal">Ηλιακός Συλλέκτης (Νερό)</option>
+          </select>
+          <div class="row">
+            <span class="field-label grow" id="pValLabel">Ισχύς (W)</span>
+            <input class="text-input num-input" id="in-pVal" type="number" min="0" step="any" inputmode="decimal">
+          </div>
+          <div class="row">
+            <span class="field-label grow">Πλήθος</span>
+            <input class="text-input num-input" id="in-panelCount" type="number" min="1" step="1" inputmode="numeric">
+          </div>
+          <div class="ctl">
+            <div class="ctl-head"><label for="in-lossPct">Απώλειες συστήματος (%)</label><output id="out-lossPct"></output></div>
+            <input type="range" id="in-lossPct" min="0" max="40" step="1">
+          </div>
+          <div class="ctl">
+            <div class="ctl-head"><label for="in-kwhPrice">Τιμή Ενέργειας (€/kWh)</label><output id="out-kwhPrice"></output></div>
+            <input type="range" id="in-kwhPrice" min="0.05" max="0.60" step="0.01">
+          </div>
+        </div>
+      </section>
+      <section class="section">
+        <h2><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Ημέρα &amp; Κλίση</h2>
+        <div class="body">
+          <select class="text-input" id="in-month" aria-label="Επιλογή μήνα"></select>
+          <div class="ctl">
+            <div class="ctl-head"><label for="in-day">Ημέρα Έτους</label><output id="out-day"></output></div>
+            <input type="range" id="in-day" min="1" max="365" step="1">
+          </div>
+          <div class="ctl">
+            <div class="ctl-head"><label for="in-panelTilt">Κλίση Πάνελ (°)</label><output id="out-panelTilt"></output></div>
+            <input type="range" id="in-panelTilt" min="0" max="90" step="1">
+          </div>
+          <button class="btn primary small" id="optimalBtn" style="width:100%">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72Z"/><path d="m14 7 3 3M5 6v4M19 14v4M10 2v2M7 8H3M21 16h-4M11 3H9"/></svg>
+            Βρες βέλτιστη κλίση
+          </button>
+          <div class="ctl">
+            <div class="ctl-head"><label for="in-panelAz">Προσανατολισμός (°)</label><output id="out-panelAz"></output></div>
+            <input type="range" id="in-panelAz" min="90" max="270" step="1">
+          </div>
+        </div>
+      </section>
+      <section class="section">
+        <h2><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19a4.5 4.5 0 0 0 .42-8.98 6 6 0 0 0-11.7 1.62A4 4 0 0 0 7 19Z"/></svg>Καιρός</h2>
+        <div class="body">
+          <div class="ctl">
+            <div class="ctl-head"><label for="in-cloudPct">Συννεφιά (%)</label><output id="out-cloudPct"></output></div>
+            <input type="range" id="in-cloudPct" min="0" max="100" step="5">
+          </div>
+        </div>
+      </section>
+      <section class="section">
+        <h2><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>Ώρα Προβολής</h2>
+        <div class="body">
+          <div class="ctl">
+            <div class="ctl-head"><label for="in-hourSim">Ώρα</label><output id="out-hourSim"></output></div>
+            <input type="range" id="in-hourSim" min="5" max="21" step="0.25">
+          </div>
+          <p class="hint">Πάτα «Κίνηση ημέρας» στη σκηνή για να δεις τον ήλιο να ανατέλλει και να δύει. Πέρνα πάνω από την τροχιά για ώρα &amp; ισχύ.</p>
+        </div>
+      </section>
+    </div>
+  </aside>
+  <div class="overlay" id="overlay"></div>
+
+  <!-- ================= Main ================= -->
+  <main>
+    <div class="page-head">
+      <button class="btn icon menu-btn" id="openSidebar" aria-label="Άνοιγμα ρυθμίσεων">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div class="head-title">
+        <h2><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>Ηλιακή Τροχιά</h2>
+        <p>Προσομοίωση ηλιακής τροχιάς &amp; ενεργειακή ανάλυση</p>
+      </div>
+      <div class="spacer"></div>
+      <button class="btn" id="projectsBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+        Έργα
+      </button>
+      <button class="btn" id="infoBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+        Πληροφορίες
+      </button>
+      <button class="btn" id="exportBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+        Export
+      </button>
+    </div>
+
+    <!-- Metrics -->
+    <div class="metrics">
+      <div class="metric amber">
+        <div class="k"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/></svg>Στιγμιαία ισχύς</div>
+        <div class="v" id="mPower">–</div>
+        <div class="s" id="mPowerSub"></div>
+      </div>
+      <div class="metric sky">
+        <div class="k"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="16" height="10" rx="2"/><path d="M22 11v2M6 11v2M10 11v2M14 11v2"/></svg>Ενέργεια ημέρας</div>
+        <div class="v" id="mEnergy">–</div>
+        <div class="s" id="mEnergySub"></div>
+      </div>
+      <div class="metric green">
+        <div class="k"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M15.5 8.5a4.5 4.5 0 1 0 0 7M6 10h6M6 14h5"/></svg>Κέρδος ημέρας</div>
+        <div class="v" id="mValue">–</div>
+        <div class="s" id="mValueSub"></div>
+      </div>
+      <div class="metric">
+        <div class="k"><span id="mStatusIcon" style="display:inline-flex"></span>Καιρός / Σκίαση</div>
+        <div class="v" id="mStatus" style="font-family:'Inter',sans-serif;font-size:18px;padding-top:4px">–</div>
+        <div class="s" id="mStatusSub"></div>
+      </div>
+    </div>
+
+    <!-- Sky + right column -->
+    <div class="grid-main">
+      <div class="card sky-card">
+        <div class="sky-wrap" id="skyWrap">
+          <svg class="scene" id="skySvg" viewBox="0 0 800 520" role="img" aria-label="Ηλιακή τροχιά">
+            <defs>
+              <linearGradient id="seSky" x1="0" y1="0" x2="0" y2="1">
+                <stop id="skyTop" offset="0%" stop-color="#0369a1"/>
+                <stop id="skyMid" offset="58%" stop-color="#0ea5e9"/>
+                <stop id="skyHor" offset="100%" stop-color="#e0f2fe"/>
+              </linearGradient>
+              <linearGradient id="seGround" x1="0" y1="0" x2="0" y2="1">
+                <stop id="gndTop" offset="0%" stop-color="#3d9950"/>
+                <stop id="gndBot" offset="100%" stop-color="#2f7d3c"/>
+              </linearGradient>
+              <radialGradient id="seSunGlow">
+                <stop offset="0%" stop-color="#fef9c3" stop-opacity="0.95"/>
+                <stop offset="35%" stop-color="#fde047" stop-opacity="0.48"/>
+                <stop offset="100%" stop-color="#f97316" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="seSunDisc" cx="38%" cy="35%" r="75%">
+                <stop offset="0%" stop-color="#fffbeb"/>
+                <stop offset="55%" stop-color="#fde047"/>
+                <stop offset="100%" stop-color="#f59e0b"/>
+              </radialGradient>
+              <linearGradient id="sePanelPv" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#38bdf8"/>
+                <stop offset="48%" stop-color="#1d4ed8"/>
+                <stop offset="100%" stop-color="#172554"/>
+              </linearGradient>
+              <linearGradient id="sePanelThermal" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#e2e8f0"/>
+                <stop offset="52%" stop-color="#64748b"/>
+                <stop offset="100%" stop-color="#1e293b"/>
+              </linearGradient>
+              <clipPath id="sePanelClip"><polygon id="panelClipPoly" points=""/></clipPath>
+            </defs>
+
+            <rect x="0" y="0" width="800" height="402" fill="url(#seSky)"/>
+            <g id="starsG"></g>
+            <g id="gridG"></g>
+            <g id="trajG"></g>
+
+            <g id="sunG">
+              <circle id="sunGlow" r="110" fill="url(#seSunGlow)"/>
+              <g class="se-sun-rays" id="sunRays"></g>
+              <circle id="sunDisc" r="25" fill="url(#seSunDisc)" stroke="rgba(255,255,255,.9)" stroke-width="2"/>
+            </g>
+
+            <g id="cloudsG"></g>
+
+            <path id="hillsPath" d="M0 402 L0 366 Q130 326 255 362 T520 356 T800 370 L800 402 Z" fill="#3d9950" opacity="0.82"/>
+            <rect x="0" y="402" width="800" height="118" fill="url(#seGround)"/>
+            <path d="M0 420 Q210 398 430 418 T800 410 L800 520 L0 520 Z" fill="rgba(0,0,0,.13)"/>
+
+            <g id="buildingG"></g>
+            <g id="treeG"></g>
+
+            <g id="beamsG">
+              <polygon id="beamWash" points="" fill="#fde047" opacity="0"/>
+            </g>
+
+            <ellipse cx="566" cy="414" rx="132" ry="13" fill="rgba(0,0,0,.28)"/>
+            <line x1="486" y1="388" x2="472" y2="414" stroke="#334155" stroke-width="8" stroke-linecap="round"/>
+            <line x1="634" y1="388" x2="648" y2="414" stroke="#334155" stroke-width="8" stroke-linecap="round"/>
+            <line x1="452" y1="414" x2="668" y2="414" stroke="#1f2937" stroke-width="5" stroke-linecap="round" opacity="0.55"/>
+
+            <polygon id="panelPoly" points="" fill="url(#sePanelPv)" stroke="#e2e8f0" stroke-width="4" stroke-linejoin="round"/>
+            <g clip-path="url(#sePanelClip)">
+              <g id="panelCells"></g>
+              <rect class="se-glint" id="panelGlint" x="500" y="200" width="58" height="200" fill="rgba(255,255,255,.34)" opacity="0"/>
+            </g>
+            <text id="panelLabel" x="560" y="240" fill="#fff" font-size="13" font-weight="800" text-anchor="middle"
+              style="paint-order:stroke;stroke:rgba(2,6,23,.65);stroke-width:4">Πάνελ 35°</text>
+
+            <g id="shadedBadge" style="display:none">
+              <rect x="500" y="218" width="124" height="30" rx="15" fill="rgba(127,29,29,.82)"/>
+              <text x="562" y="238" fill="#fff" font-size="13" font-weight="800" text-anchor="middle">Σε σκίαση</text>
+            </g>
+
+            <text id="sunriseLbl" y="426" fill="#fef3c7" font-size="11" font-weight="700" text-anchor="middle"></text>
+            <text id="sunsetLbl" y="426" fill="#fef3c7" font-size="11" font-weight="700" text-anchor="middle"></text>
+            <text x="72" y="450" fill="#fde047" font-size="16" font-weight="900" text-anchor="middle">Α</text>
+            <text x="400" y="450" fill="#fde047" font-size="16" font-weight="900" text-anchor="middle">Ν</text>
+            <text x="728" y="450" fill="#fde047" font-size="16" font-weight="900" text-anchor="middle">Δ</text>
+
+            <rect x="40" y="486" width="720" height="9" rx="5" fill="rgba(255,255,255,.18)"/>
+            <rect id="dayProgress" x="40" y="486" width="0" height="9" rx="5" fill="#facc15"/>
+            <text id="skyTime" x="400" y="478" fill="#fff" font-size="15" font-weight="800" text-anchor="middle"></text>
+          </svg>
+
+          <button class="play-btn" id="playBtn" aria-label="Έναρξη κίνησης ήλιου">
+            <svg id="playIcon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 4.5v15l13-7.5Z"/></svg>
+            <span id="playLbl">Κίνηση ημέρας</span>
+          </button>
+          <div class="sky-tip" id="skyTip"></div>
+        </div>
+      </div>
+
+      <div class="col">
+        <div class="card">
+          <h3><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M6 16c3-6 5-9 8-9s4 3 6 6"/></svg>Καμπύλη Ισχύος (W)</h3>
+          <p class="sub" id="powerSub">Παραγωγή ανά ώρα (W)</p>
+          <div id="powerChart"></div>
+        </div>
+
+        <div class="card">
+          <h3><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="m16.2 7.8-2.6 6.4-6.4 2.6 2.6-6.4Z"/></svg>Στοιχεία ήλιου</h3>
+          <p class="sub" id="sunInfoSub">Στις 12:00</p>
+          <div class="info-grid">
+            <div class="info-item"><div class="k">Ύψος ήλιου</div><div class="v" id="siAlt">–</div></div>
+            <div class="info-item"><div class="k">Αζιμούθιο</div><div class="v" id="siAz">–</div></div>
+            <div class="info-item">
+              <div class="k">Απόδοση πάνελ</div>
+              <div class="v" id="siEff">–</div>
+              <div class="eff-bar"><div id="siEffBar" style="width:0%"></div></div>
+            </div>
+            <div class="info-item"><div class="k">Κλίση κάθετης πρόσπτωσης</div><div class="v" id="siTiltPerp">–</div></div>
+            <div class="info-item"><div class="k">Συντ. συννεφιάς</div><div class="v" id="siCloud">–</div></div>
+            <div class="info-item"><div class="k">Πλάτος</div><div class="v" id="siLat">–</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Annual -->
+    <div class="grid-annual">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3 style="font-size:14px;margin:0 0 3px;display:flex;align-items:center;gap:8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--primary)"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>Ετήσια Παραγωγή (kWh)</h3>
+            <p class="sub" id="monthlySub" style="margin:0">Ενέργεια ανά μήνα</p>
+          </div>
+          <div class="annual-total">
+            <div class="v" id="monthlyAnnual">–</div>
+            <div class="s" id="monthlyAnnualEur"></div>
+          </div>
+        </div>
+        <div class="months" id="months"></div>
+      </div>
+
+      <div class="col">
+        <div class="card">
+          <h3><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>Απόσβεση Επένδυσης</h3>
+          <p class="sub">Ετήσια παραγωγή &amp; οικονομία</p>
+          <div class="kv">
+            <span class="k"><label for="in-systemCost">Κόστος (€)</label></span>
+            <input class="text-input num-input" id="in-systemCost" type="number" min="0" step="50" inputmode="numeric" style="width:118px">
+          </div>
+          <p class="hint" style="text-align:left;margin:4px 0 2px">Ενδεικτικό παράδειγμα (10 πάνελ × 400W) — βάλε το δικό σου κόστος, γιατί οι τιμές παίζουν ανάλογα με ποιότητα, inverter, βάσεις και εγκατάσταση.</p>
+          <div class="kv"><span class="k">Ετήσια ενέργεια</span><span class="v" id="pbAnnual">–</span></div>
+          <div class="kv"><span class="k">Ετήσιο όφελος</span><span class="v" id="pbSavings">–</span></div>
+          <div class="kv big"><span class="k">Απόσβεση</span><span class="v" id="pbYears">–</span></div>
+          <div class="kv"><span class="k">Κέρδος 25 ετών</span><span class="v" id="pb25">–</span></div>
+          <p class="verdict" id="pbVerdict"></p>
+        </div>
+
+        <div class="card">
+          <h3><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg>Σύγκριση Κλίσεων</h3>
+          <p class="sub">Τρέχουσα κλίση έναντι εναλλακτικής, σε ετήσια βάση</p>
+          <div class="ctl">
+            <div class="ctl-head"><label for="in-altTilt">Εναλλακτική κλίση (°)</label><output id="out-altTilt"></output></div>
+            <input type="range" id="in-altTilt" min="0" max="90" step="1">
+          </div>
+          <div class="kv"><span class="k" id="scCurLbl">Τρέχουσα</span><span class="v" id="scCur">–</span></div>
+          <div class="kv"><span class="k" id="scAltLbl">Εναλλακτική</span><span class="v" id="scAlt">–</span></div>
+          <div class="sc-box same" id="scBox">
+            <span id="scBoxLbl">Ίδια</span>
+            <span class="val" id="scBoxVal">–</span>
+          </div>
+          <p class="verdict" id="scVerdict"></p>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<dialog id="infoDlg" aria-labelledby="infoTitle">
+  <div class="dlg-body">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+      <div class="mark" style="width:40px;height:40px;border-radius:10px;background:rgba(245,176,20,.15);display:flex;align-items:center;justify-content:center;color:var(--primary)">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </div>
+      <div>
+        <h3 id="infoTitle" style="margin:0">Solar Expert</h3>
+        <p style="margin:1px 0 0;font-size:12px;color:var(--muted-fg)">v1.0 — Ταχμαζίδης Γιώργος, 4/2026</p>
+      </div>
+    </div>
+    <p>Εργαλείο προσομοίωσης ηλιακής τροχιάς και εκτίμησης ενεργειακής παραγωγής φωτοβολταϊκών συστημάτων ή ηλιακών συλλεκτών. Βασίζεται σε αστρονομικούς υπολογισμούς για οποιαδήποτε γεωγραφική τοποθεσία και ημερομηνία.</p>
+    <p><b>Δυνατότητες</b></p>
+    <div id="infoFeatures"></div>
+    <p><b>Τεχνολογία</b></p>
+    <div class="chips">
+      <span class="chip">React</span><span class="chip">Tailwind CSS</span><span class="chip">Recharts</span><span class="chip">SVG Animation</span><span class="chip">Nominatim API</span>
+    </div>
+    <p><b>Πώς δουλεύει το μοντέλο:</b> η θέση του ήλιου υπολογίζεται από την ημέρα του έτους, την ώρα και το γεωγραφικό πλάτος. Η ισχύς εξαρτάται από τη γωνία πρόσπτωσης στο πάνελ, το ύψος του ήλιου, τις απώλειες συστήματος και τη συννεφιά (μέχρι −85% σε πλήρη συννεφιά). Η μηνιαία/ετήσια ενέργεια βγαίνει από μία αντιπροσωπευτική ημέρα κάθε μήνα.</p>
+    <p><b>Σκίαση σε μέτρα:</b> βάλε ύψος πάνελ, ύψος εμποδίου και απόσταση· η γωνία σκίασης υπολογίζεται ως atan((ύψος εμποδίου − ύψος πάνελ) / απόσταση). Το ύψος εγκατάστασης μόνο του σχεδόν δεν αλλάζει τη γεωμετρία του ήλιου — μετράει επειδή μικραίνει τη γωνία που «πιάνει» το απέναντι κτίριο. Υπάρχει και τρόπος εισαγωγής κατευθείαν με γωνία.</p>
+    <p><b>Κόστος &amp; τιμές:</b> το κόστος συστήματος και η τιμή kWh είναι δικές σου εισαγωγές. Η προεπιλογή (10 πάνελ × 400W, 6.000 €) είναι μόνο ενδεικτικό παράδειγμα.</p>
+    <p><b>Όρια:</b> η ώρα είναι ηλιακή ώρα (μεσημέρι = 12:00), χωρίς διόρθωση για γεωγραφικό μήκος, ζώνη ώρας ή εξίσωση χρόνου, οπότε ανατολή/δύση διαφέρουν από το ρολόι. Δεν λαμβάνονται υπόψη θερμοκρασία κυψελών, διάχυτη ακτινοβολία, ρύπανση ή πραγματικά μετεωρολογικά δεδομένα. Οι τιμές είναι ενδεικτικές για σύγκριση σεναρίων — όχι εγγύηση παραγωγής.</p>
+    <p style="font-size:11.5px;color:var(--muted-fg);text-align:center">Οι υπολογισμοί βασίζονται σε απλοποιημένο αστρονομικό μοντέλο (±2° ακρίβεια).</p>
+  </div>
+  <div class="dlg-foot"><button class="btn primary" id="infoClose">Κλείσιμο</button></div>
+</dialog>
+
+<dialog id="projectsDlg" aria-labelledby="projectsTitle">
+  <div class="dlg-body">
+    <h3 id="projectsTitle">Έργα</h3>
+    <div class="row" style="margin-bottom:12px">
+      <input class="text-input grow" id="projectName" type="text" placeholder="Όνομα έργου..." autocomplete="off">
+      <button class="btn primary" id="projectSave">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+        Αποθήκευση
+      </button>
+    </div>
+    <div id="projectList"></div>
+    <p class="hint" style="text-align:left">Τα έργα αποθηκεύονται σε αυτή τη συσκευή και αυτό το πρόγραμμα περιήγησης — δεν συγχρονίζονται αλλού.</p>
+  </div>
+  <div class="dlg-foot"><button class="btn" id="projectsClose">Κλείσιμο</button></div>
+</dialog>
+
+<dialog id="exportDlg" aria-labelledby="exportTitle">
+  <div class="dlg-body">
+    <h3 id="exportTitle">Εξαγωγή Δεδομένων</h3>
+    <p>Εξαγωγή ωριαίων δεδομένων ισχύος και παραμέτρων προσομοίωσης.</p>
+    <button class="export-opt" id="exportPdfBtn">
+      <span class="ic" style="background:rgba(239,68,68,.12);color:#f87171">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M9 13h6M9 17h6"/></svg>
+      </span>
+      <span><span class="t">PDF Αναφορά</span><span class="d" style="display:block">Εκτύπωση / αποθήκευση ως PDF</span></span>
+    </button>
+    <button class="export-opt" id="exportCsvBtn">
+      <span class="ic" style="background:rgba(34,197,94,.12);color:#4ade80">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
+      </span>
+      <span><span class="t">CSV / Excel</span><span class="d" style="display:block">Άνοιγμα σε Excel, LibreOffice κ.α.</span></span>
+    </button>
+  </div>
+  <div class="dlg-foot"><button class="btn" id="exportClose">Κλείσιμο</button></div>
+</dialog>
+
+<script>
+'use strict';
+/* ================= SunMath (ακριβώς όπως το SunMath.js) ================= */
+var DEG = Math.PI / 180;
+var RAD = 180 / Math.PI;
+
+function getSun(day, hour, latDeg) {
+  var dec = 23.45 * Math.sin(DEG * (360 / 365) * (day - 81));
+  var ha = (hour - 12) * 15;
+  var L = latDeg * DEG;
+  var dR = dec * DEG;
+  var hR = ha * DEG;
+  var alt = Math.asin(
+    Math.sin(L) * Math.sin(dR) + Math.cos(L) * Math.cos(dR) * Math.cos(hR)
+  );
+  var denom = Math.cos(alt) * Math.cos(L) + 1e-9;
+  var cosAz = (Math.sin(dR) - Math.sin(alt) * Math.sin(L)) / denom;
+  var az = Math.acos(Math.max(-1, Math.min(1, cosAz)));
+  if (hour > 12) az = 2 * Math.PI - az;
+  return { alt: alt, az: az };
+}
+
+function getPanelNormal(tiltDeg, azDeg) {
+  var t = tiltDeg * DEG;
+  var a = azDeg * DEG;
+  return [Math.sin(t) * Math.sin(a), Math.sin(t) * Math.cos(a), Math.cos(t)];
+}
+
+function isShaded(altDeg, azDeg, latDeg, obstacleH, obstacle2) {
+  var primary = latDeg >= 0
+    ? (altDeg < obstacleH && azDeg > 90 && azDeg < 270)
+    : (altDeg < obstacleH && (azDeg > 270 || azDeg < 90));
+  if (primary) return true;
+  if (obstacle2 && obstacle2.h > 0) {
+    var diff = Math.abs(((azDeg - obstacle2.az + 540) % 360) - 180);
+    return altDeg < obstacle2.h && diff < (obstacle2.width != null ? obstacle2.width : 25);
+  }
+  return false;
+}
+
+function panelPower(alt, az, obstacleH, nVec, pVal, mult, cloudFactor, latDeg, lossFactor, obstacle2) {
+  if (latDeg == null) latDeg = 0;
+  if (lossFactor == null) lossFactor = 1;
+  if (alt <= 0) return 0;
+  var altDeg = alt * RAD;
+  var azDeg = az * RAD;
+  if (isShaded(altDeg, azDeg, latDeg, obstacleH, obstacle2 || null)) return 0;
+  var sVec = [Math.cos(alt) * Math.sin(az), Math.cos(alt) * Math.cos(az), Math.sin(alt)];
+  var cosTheta = Math.max(0, Math.min(1, sVec[0] * nVec[0] + sVec[1] * nVec[1] + sVec[2] * nVec[2]));
+  // Βαθμονόμηση: η ακτινοβολία πέφτει όταν ο ήλιος είναι χαμηλά.
+  // Αντί για σταθερό συντελεστή, sin(ύψος)^0,65 × 0,92 — έτσι ένα πάνελ
+  // 400W στη Θεσσαλονίκη βγάζει ~289W μέγιστο τον Ιούνιο, ~571 kWh/έτος.
+  var irradiance = Math.pow(Math.max(0, Math.sin(alt)), 0.65) * 0.92;
+  return pVal * cosTheta * irradiance * mult * cloudFactor * lossFactor;
+}
+
+function computeDayData(day, lat, obstacleH, panelTilt, panelAz, pVal, mode, cloudPct, lossFactor, obstacle2) {
+  if (lossFactor == null) lossFactor = 1;
+  // PV: mult=1 (η βαθμονόμηση γίνεται στον παράγοντα ακτινοβολίας).
+  // Θερμικός: ~700 W/τ.μ. βάση, ώστε η κορυφή να βγαίνει ~600 W/τ.μ.
+  // ισοδύναμο πριν τις απώλειες (~506 W/τ.μ. μετά, με απώλειες 15%).
+  var mult = mode === 'pv' ? 1.0 : 700.0;
+  var cloudFactor = 1.0 - (cloudPct / 100) * 0.85;
+  var nVec = getPanelNormal(panelTilt, panelAz);
+  var hours = [], powers = [], totalEnergy = 0;
+  for (var h = 5; h < 21; h += 0.25) {
+    hours.push(h);
+    var s = getSun(day, h, lat);
+    var pw = panelPower(s.alt, s.az, obstacleH, nVec, pVal, mult, cloudFactor, lat, lossFactor, obstacle2 || null);
+    powers.push(pw);
+    totalEnergy += pw * 0.25 / 1000;
+  }
+  return { hours: hours, powers: powers, totalEnergy: totalEnergy, mult: mult, cloudFactor: cloudFactor, nVec: nVec };
+}
+
+function computeTrajectory(day, lat, obstacleH, obstacle2) {
+  var points = [];
+  for (var h = 3; h <= 22; h += 0.05) {
+    var s = getSun(day, h, lat);
+    if (s.alt > 0) {
+      var altDeg = s.alt * RAD;
+      var azDeg = s.az * RAD;
+      points.push({ h: h, altDeg: altDeg, azDeg: azDeg, shaded: isShaded(altDeg, azDeg, lat, obstacleH, obstacle2 || null) });
+    }
+  }
+  return points;
+}
+
+var MONTH_LABELS = ['Ιαν', 'Φεβ', 'Μαρ', 'Απρ', 'Μάι', 'Ιούν', 'Ιούλ', 'Αύγ', 'Σεπ', 'Οκτ', 'Νοέ', 'Δεκ'];
+var MONTH_FULL = ['Ιανουάριος', 'Φεβρουάριος', 'Μάρτιος', 'Απρίλιος', 'Μάιος', 'Ιούνιος',
+  'Ιούλιος', 'Αύγουστος', 'Σεπτέμβριος', 'Οκτώβριος', 'Νοέμβριος', 'Δεκέμβριος'];
+var MONTH_MID = [15, 46, 75, 105, 135, 162, 198, 228, 258, 288, 318, 344];
+var MONTH_DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+
+function monthFromDay(day) {
+  for (var i = 0; i < MONTH_MID.length; i++) {
+    if (day <= MONTH_MID[i]) return i;
+  }
+  return 11;
+}
+
+function computeMonthlyEnergy(lat, obstacleH, panelTilt, panelAz, pVal, mode, cloudPct, lossFactor, obstacle2) {
+  if (lossFactor == null) lossFactor = 1;
+  return MONTH_MID.map(function (day, i) {
+    var d = computeDayData(day, lat, obstacleH, panelTilt, panelAz, pVal, mode, cloudPct, lossFactor, obstacle2 || null);
+    return { month: MONTH_LABELS[i], energy: d.totalEnergy * MONTH_DAYS[i] };
+  });
+}
+
+function findOptimalTilt(lat, obstacleH, panelAz, pVal, mode, cloudPct, lossFactor, obstacle2) {
+  if (lossFactor == null) lossFactor = 1;
+  var bestTilt = 0, bestEnergy = -1;
+  for (var tilt = 0; tilt <= 90; tilt += 2) {
+    var total = 0;
+    for (var i = 0; i < MONTH_MID.length; i++) {
+      var d = computeDayData(MONTH_MID[i], lat, obstacleH, tilt, panelAz, pVal, mode, cloudPct, lossFactor, obstacle2 || null);
+      total += d.totalEnergy * MONTH_DAYS[i];
+    }
+    if (total > bestEnergy) { bestEnergy = total; bestTilt = tilt; }
+  }
+  return bestTilt;
+}
+
+/* ================= State ================= */
+var state = {
+  lat: 40.6, obstacleH: 0, mode: 'pv', pVal: 400, kwhPrice: 0.20,
+  day: 172, panelTilt: 35, panelAz: 180, cloudPct: 0, hourSim: 12,
+  systemCost: 6000, panelCount: 10, lossPct: 15,
+  obstacle2H: 0, obstacle2Az: 90, obstacle2Width: 25,
+  shadeMode: 'metres', panelHeightM: 7, obstacleHeightM: 7, obstacleDistanceM: 20
+};
+
+/* Γωνία σκίασης κύριου εμποδίου: από μέτρα ή κατευθείαν γωνία */
+function shadeAngleDeg() {
+  if (state.shadeMode === 'angle') return state.obstacleH;
+  var dist = Math.max(0.1, state.obstacleDistanceM);
+  var ang = Math.atan((state.obstacleHeightM - state.panelHeightM) / dist) * RAD;
+  return Math.max(0, ang);
+}
+function effObstacleH() { return shadeAngleDeg(); }
+
+/* Περίοδος που ο ήλιος κρύβεται το μεσημέρι (12:00 ηλιακή ώρα) */
+function noonShadeText(angle) {
+  if (angle <= 0) return '';
+  var shaded = [];
+  for (var d = 1; d <= 365; d++) {
+    var sun = getSun(d, 12, state.lat);
+    if (sun.alt > 0 && isShaded(sun.alt * RAD, sun.az * RAD, state.lat, angle, null)) shaded.push(d);
+  }
+  if (!shaded.length) {
+    return 'Το μεσημέρι ο ήλιος περνά <b>πάνω</b> από το εμπόδιο όλο τον χρόνο.';
+  }
+  if (shaded.length >= 360) {
+    return 'Το μεσημέρι ο ήλιος είναι <b>κρυμμένος σχεδόν όλο τον χρόνο</b> πίσω από το εμπόδιο.';
+  }
+  var fmtDay = function (d) {
+    var dt = new Date(2025, 0, d);
+    return dt.getDate() + ' ' + MONTH_LABELS[dt.getMonth()];
+  };
+  // Η περίοδος μπορεί να «τυλίγεται» γύρω από την Πρωτοχρονιά (χειμώνας)
+  var wraps = shaded[0] === 1 && shaded[shaded.length - 1] === 365;
+  var start, end;
+  if (wraps) {
+    start = shaded.filter(function (d) { return d > 180; })[0];
+    var early = shaded.filter(function (d) { return d <= 180; });
+    end = early[early.length - 1];
+  } else {
+    start = shaded[0]; end = shaded[shaded.length - 1];
+  }
+  return 'Με γωνία σκίασης ' + fmtNum(angle, 1) + '°, το μεσημέρι ο ήλιος κρύβεται πίσω από το εμπόδιο περίπου <b>' +
+    fmtDay(start) + ' – ' + fmtDay(end) + '</b> (' + shaded.length + ' ημέρες).';
+}
+var altTilt = 20;
+var playing = false;
+var playTimer = null;
+
+function obstacle2() {
+  return state.obstacle2H > 0
+    ? { h: state.obstacle2H, az: state.obstacle2Az, width: state.obstacle2Width }
+    : null;
+}
+
+/* ================= Helpers ================= */
+var $ = function (id) { return document.getElementById(id); };
+var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
+var lerp = function (a, b, t) { return a + (b - a) * t; };
+
+function fmtTime(hour) {
+  var total = Math.round(hour * 60) % (24 * 60);
+  var hh = Math.floor(total / 60), mm = total % 60;
+  return (hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + mm;
+}
+function fmtNum(v, dec) {
+  return v.toLocaleString('el-GR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+}
+function fmtPower(w) {
+  if (Math.abs(w) >= 1000) return fmtNum(w / 1000, 2) + ' <small>kW</small>';
+  return fmtNum(w, w < 10 ? 1 : 0) + ' <small>W</small>';
+}
+function compass(azDeg) {
+  var dirs = ['Β', 'ΒΑ', 'Α', 'ΝΑ', 'Ν', 'ΝΔ', 'Δ', 'ΒΔ'];
+  return dirs[Math.round(((azDeg % 360) + 360) % 360 / 45) % 8];
+}
+function dateFromDay(day) {
+  var d = new Date(2025, 0, day);
+  return d.getDate() + ' ' + MONTH_LABELS[d.getMonth()] + ' (ημέρα ' + day + ')';
+}
+
+/* ================= Sky scene ================= */
+var W = 800, H = 520, GROUND_Y = 402, ALT_SCALE = 4.15;
+
+var SKY_STOPS = [
+  { alt: -14, top: '#020617', mid: '#0b1226', horizon: '#1e293b', ground: '#0b1f14', hill: '#0f2a1c' },
+  { alt: -4,  top: '#172554', mid: '#7c2d12', horizon: '#f97316', ground: '#17351f', hill: '#1d4429' },
+  { alt: 2,   top: '#2563eb', mid: '#f59e0b', horizon: '#fde68a', ground: '#1d4a28', hill: '#27653a' },
+  { alt: 14,  top: '#0284c7', mid: '#38bdf8', horizon: '#bae6fd', ground: '#276b35', hill: '#338549' },
+  { alt: 42,  top: '#0369a1', mid: '#0ea5e9', horizon: '#e0f2fe', ground: '#2f7d3c', hill: '#3d9950' }
+];
+function hexRgb(hex) {
+  var n = parseInt(hex.slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+function mixColor(a, b, t) {
+  var ca = hexRgb(a), cb = hexRgb(b);
+  var c = ca.map(function (v, i) { return Math.round(lerp(v, cb[i], clamp(t, 0, 1))); });
+  return 'rgb(' + c[0] + ',' + c[1] + ',' + c[2] + ')';
+}
+function skyPalette(altDeg) {
+  if (altDeg <= SKY_STOPS[0].alt) return SKY_STOPS[0];
+  for (var i = 1; i < SKY_STOPS.length; i++) {
+    var a = SKY_STOPS[i - 1], b = SKY_STOPS[i];
+    if (altDeg <= b.alt) {
+      var t = (altDeg - a.alt) / (b.alt - a.alt);
+      return {
+        top: mixColor(a.top, b.top, t), mid: mixColor(a.mid, b.mid, t),
+        horizon: mixColor(a.horizon, b.horizon, t),
+        ground: mixColor(a.ground, b.ground, t), hill: mixColor(a.hill, b.hill, t)
+      };
+    }
+  }
+  return SKY_STOPS[SKY_STOPS.length - 1];
+}
+function sunToXY(altDeg, azDeg) {
+  return {
+    x: clamp(W / 2 + ((azDeg - 180) / 90) * 335, 28, W - 28),
+    y: GROUND_Y - altDeg * ALT_SCALE
+  };
+}
+var SVGNS = 'http://www.w3.org/2000/svg';
+function el(name, attrs, parent) {
+  var n = document.createElementNS(SVGNS, name);
+  for (var k in attrs) n.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(n);
+  return n;
+}
+
+/* Στατικά στοιχεία σκηνής (χτίζονται μία φορά, για να μη σπάνε τα animations) */
+var beamLines = [], cellV = [], cellH = [];
+function buildSkyStatic() {
+  // Αστέρια
+  var seed = 7;
+  var rand = function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  var starsG = $('starsG');
+  for (var i = 0; i < 70; i++) {
+    var c = el('circle', {
+      'class': 'se-star', cx: (rand() * W).toFixed(1), cy: (12 + rand() * 300).toFixed(1),
+      r: (0.7 + rand() * 1.3).toFixed(2), fill: '#fff'
+    }, starsG);
+    c.style.animationDelay = (rand() * 3).toFixed(2) + 's';
+  }
+  // Γραμμές ύψους
+  var gridG = $('gridG');
+  [15, 30, 45, 60].forEach(function (angle) {
+    var y = GROUND_Y - angle * ALT_SCALE;
+    el('line', { x1: 18, y1: y, x2: W - 18, y2: y, stroke: 'rgba(255,255,255,.16)', 'stroke-dasharray': '4 6' }, gridG);
+    var t = el('text', { x: 24, y: y - 4, fill: 'rgba(255,255,255,.72)', 'font-size': 10 }, gridG);
+    t.textContent = angle + '°';
+  });
+  // Ακτίνες ήλιου (γύρω από το 0,0 — το group μετακινείται)
+  var rays = $('sunRays');
+  for (var j = 0; j < 12; j++) {
+    var a = (j * Math.PI) / 6;
+    var r2 = 48 + (j % 2) * 12;
+    el('line', {
+      x1: (Math.cos(a) * 31).toFixed(1), y1: (Math.sin(a) * 31).toFixed(1),
+      x2: (Math.cos(a) * r2).toFixed(1), y2: (Math.sin(a) * r2).toFixed(1),
+      stroke: '#fde047', 'stroke-width': 4, 'stroke-linecap': 'round'
+    }, rays);
+  }
+  // Δέσμες προς το πάνελ
+  var beamsG = $('beamsG');
+  for (var b = 0; b < 5; b++) {
+    var ln = el('line', {
+      'class': 'se-beam', stroke: '#fef08a',
+      'stroke-width': b === 2 ? 3.2 : 2.1, 'stroke-linecap': 'round', opacity: 0
+    }, beamsG);
+    ln.style.animationDelay = (b * -0.18) + 's';
+    beamLines.push(ln);
+  }
+  // Κυψέλες πάνελ
+  var cells = $('panelCells');
+  [0.17, 0.34, 0.5, 0.67, 0.84].forEach(function () {
+    cellV.push(el('line', { stroke: 'rgba(255,255,255,.42)', 'stroke-width': 1.6 }, cells));
+  });
+  [0.25, 0.5, 0.75].forEach(function () {
+    cellH.push(el('line', { stroke: 'rgba(255,255,255,.38)', 'stroke-width': 1.6 }, cells));
+  });
+}
+
+var lastTrajKey = '', lastCloudKey = '', lastBuildKey = '', lastTreeKey = '';
+var trajPoints = [];
+
+function updateSky(ctx) {
+  var altDeg = ctx.altNowDeg, azDeg = ctx.azNowDeg;
+  var palette = skyPalette(altDeg);
+  var daylight = clamp((altDeg + 4) / 22, 0, 1);
+  var sun = sunToXY(altDeg, azDeg);
+  var sunVisible = altDeg > -7;
+  var maxApprox = Math.abs(ctx.effectivePVal * ctx.mult * ctx.cloudFactor * ctx.lossFactor);
+  var powerRatio = maxApprox > 0 ? clamp(ctx.instantPower / maxApprox, 0, 1) : 0;
+  var beamOpacity = (ctx.isShaded || ctx.altNow <= 0)
+    ? 0
+    : clamp(0.14 + powerRatio * 0.72, 0, 0.9) * (1 - state.cloudPct / 145);
+
+  $('skyTop').setAttribute('stop-color', palette.top);
+  $('skyMid').setAttribute('stop-color', palette.mid);
+  $('skyHor').setAttribute('stop-color', palette.horizon);
+  $('gndTop').setAttribute('stop-color', palette.hill);
+  $('gndBot').setAttribute('stop-color', palette.ground);
+  $('hillsPath').setAttribute('fill', palette.hill);
+
+  var starOpacity = clamp((5 - altDeg) / 12, 0, 1) * (1 - state.cloudPct / 100);
+  $('starsG').setAttribute('opacity', starOpacity.toFixed(3));
+  $('starsG').style.display = starOpacity > 0.02 ? '' : 'none';
+
+  // Τροχιά (μόνο όταν αλλάζει ημέρα/πλάτος/εμπόδια/παραγωγή)
+  var oh = effObstacleH();
+  var trajKey = [state.day, state.lat, oh.toFixed(2), state.obstacle2H, state.obstacle2Az,
+    state.obstacle2Width, state.panelTilt, state.panelAz, ctx.effectivePVal, state.mode,
+    state.cloudPct, state.lossPct].join('|');
+  if (trajKey !== lastTrajKey) {
+    lastTrajKey = trajKey;
+    var traj = computeTrajectory(state.day, state.lat, oh, ctx.ob2);
+    trajPoints = traj.map(function (p) {
+      var s = getSun(state.day, p.h, state.lat);
+      var pw = panelPower(s.alt, s.az, oh, ctx.nVec, ctx.effectivePVal,
+        ctx.mult, ctx.cloudFactor, state.lat, ctx.lossFactor, ctx.ob2);
+      var pt = sunToXY(p.altDeg, p.azDeg);
+      return { h: p.h, pw: pw, x: pt.x, y: pt.y, shaded: p.shaded };
+    });
+    var g = $('trajG');
+    g.innerHTML = '';
+    var color = null, d = '';
+    var flush = function () {
+      if (d) el('path', { d: d, fill: 'none', stroke: color, 'stroke-width': 3,
+        'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: 0.72 }, g);
+    };
+    trajPoints.forEach(function (p) {
+      var nc = p.shaded ? '#f87171' : '#fde047';
+      if (nc !== color) { flush(); d = 'M ' + p.x.toFixed(1) + ' ' + p.y.toFixed(1); color = nc; }
+      else d += ' L ' + p.x.toFixed(1) + ' ' + p.y.toFixed(1);
+    });
+    flush();
+    var first = trajPoints[0], last = trajPoints[trajPoints.length - 1];
+    var sr = $('sunriseLbl'), ss = $('sunsetLbl');
+    if (first) { sr.setAttribute('x', clamp(first.x, 62, W - 62)); sr.textContent = 'Ανατολή ' + fmtTime(first.h); }
+    else sr.textContent = '';
+    if (last) { ss.setAttribute('x', clamp(last.x, 62, W - 62)); ss.textContent = 'Δύση ' + fmtTime(last.h); }
+    else ss.textContent = '';
+  }
+
+  // Ήλιος
+  var sunG = $('sunG');
+  sunG.style.display = sunVisible ? '' : 'none';
+  if (sunVisible) {
+    sunG.setAttribute('transform', 'translate(' + sun.x.toFixed(1) + ' ' + sun.y.toFixed(1) + ')');
+    sunG.setAttribute('opacity', clamp(0.35 + daylight, 0, 1).toFixed(3));
+    $('sunGlow').setAttribute('r', (86 + daylight * 34).toFixed(1));
+    $('sunRays').setAttribute('opacity', (0.22 + beamOpacity * 0.55).toFixed(3));
+    $('sunDisc').setAttribute('fill', ctx.isShaded ? '#fca5a5' : 'url(#seSunDisc)');
+  }
+
+  // Σύννεφα (μόνο όταν αλλάζει η συννεφιά/φως)
+  var cloudKey = state.cloudPct + '|' + (daylight < 0.45 ? 'd' : 'l');
+  if (cloudKey !== lastCloudKey) {
+    lastCloudKey = cloudKey;
+    var cg = $('cloudsG');
+    cg.innerHTML = '';
+    if (state.cloudPct > 0) {
+      var count = Math.min(9, Math.floor(state.cloudPct / 12) + 1);
+      var seed = 42;
+      var rand = function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+      var fill = mixColor('#334155', '#ffffff', 0.25 + daylight * 0.75);
+      var op = clamp(0.28 + state.cloudPct / 130, 0, 0.94);
+      for (var i = 0; i < count; i++) {
+        var cx = 40 + rand() * 680, cy = 48 + rand() * 175;
+        var sc = 0.75 + rand() * 0.9;
+        var grp = el('g', { 'class': 'se-cloud', opacity: op.toFixed(3),
+          transform: 'translate(' + cx.toFixed(0) + ' ' + cy.toFixed(0) + ') scale(' + sc.toFixed(2) + ')' }, cg);
+        grp.style.animationDuration = (26 + rand() * 28).toFixed(1) + 's';
+        grp.style.animationDelay = (-rand() * 30).toFixed(1) + 's';
+        el('ellipse', { cx: 0, cy: 0, rx: 58, ry: 22, fill: fill }, grp);
+        el('ellipse', { cx: -34, cy: 7, rx: 38, ry: 17, fill: fill }, grp);
+        el('ellipse', { cx: 36, cy: 7, rx: 42, ry: 18, fill: fill }, grp);
+        el('ellipse', { cx: 2, cy: -14, rx: 36, ry: 20, fill: fill }, grp);
+      }
+    }
+  }
+
+  // Κτίριο (κύριο εμπόδιο)
+  var buildKey = oh.toFixed(2) + '|' + state.shadeMode + '|' + state.obstacleHeightM + '|' + state.obstacleDistanceM + '|' + (daylight < 0.45 ? 'd' : 'l');
+  if (buildKey !== lastBuildKey) {
+    lastBuildKey = buildKey;
+    var bg = $('buildingG');
+    bg.innerHTML = '';
+    if (oh > 0) {
+      var topY = Math.max(16, GROUND_Y - oh * ALT_SCALE);
+      el('line', { x1: 0, y1: topY, x2: W, y2: topY, stroke: '#fb923c',
+        'stroke-width': 1.6, 'stroke-dasharray': '7 5', opacity: 0.85 }, bg);
+      el('rect', { x: 66, y: topY, width: 142, height: GROUND_Y - topY, fill: '#475569' }, bg);
+      el('rect', { x: 58, y: topY - 10, width: 158, height: 12, rx: 3, fill: '#334155' }, bg);
+      for (var wi = 0; wi < 12; wi++) {
+        var col = wi % 4, row = Math.floor(wi / 4);
+        var wy = topY + 18 + row * 34;
+        if (wy + 18 > GROUND_Y - 8) continue;
+        el('rect', { x: 82 + col * 32, y: wy, width: 19, height: 18, rx: 2,
+          fill: daylight < 0.45 ? '#fde68a' : '#bae6fd', opacity: 0.9 }, bg);
+      }
+      var bt = el('text', { x: 216, y: topY + 16, fill: '#ffedd5', 'font-size': 12, 'font-weight': 700 }, bg);
+      bt.textContent = 'Σκίαση ' + fmtNum(oh, 1) + '°';
+    }
+  }
+
+  // Δέντρο (2ο εμπόδιο)
+  var treeKey = ctx.ob2 ? ctx.ob2.h + '|' + ctx.ob2.az : 'none';
+  if (treeKey !== lastTreeKey) {
+    lastTreeKey = treeKey;
+    var tg = $('treeG');
+    tg.innerHTML = '';
+    if (ctx.ob2) {
+      var tx = sunToXY(0, ctx.ob2.az).x;
+      var tTop = GROUND_Y - ctx.ob2.h * ALT_SCALE;
+      var r = 24 + ctx.ob2.h * 0.55;
+      el('line', { x1: tx, y1: GROUND_Y, x2: tx, y2: tTop + r * 0.45,
+        stroke: '#5b3a1e', 'stroke-width': 9, 'stroke-linecap': 'round' }, tg);
+      el('circle', { cx: tx, cy: tTop, r: r, fill: '#166534', opacity: 0.94 }, tg);
+      el('circle', { cx: tx - r * 0.55, cy: tTop + r * 0.35, r: r * 0.68, fill: '#15803d', opacity: 0.92 }, tg);
+      el('circle', { cx: tx + r * 0.55, cy: tTop + r * 0.35, r: r * 0.68, fill: '#14532d', opacity: 0.92 }, tg);
+      var tt = el('text', { x: tx + r + 6, y: tTop + 4, fill: '#dcfce7', 'font-size': 11, 'font-weight': 700 }, tg);
+      tt.textContent = 'Εμπόδιο ' + ctx.ob2.h + '°';
+    }
+  }
+
+  // Πάνελ σε προοπτική
+  var tiltRad = state.panelTilt * DEG;
+  var panelHeight = 34 + Math.sin(tiltRad) * 104;
+  var panelSkew = ((state.panelAz - 180) / 90) * 42;
+  var panel = {
+    bl: { x: 452, y: 388 }, br: { x: 668, y: 388 },
+    tr: { x: 668 - panelSkew, y: 388 - panelHeight },
+    tl: { x: 452 - panelSkew, y: 388 - panelHeight }
+  };
+  var pts = [panel.bl, panel.br, panel.tr, panel.tl]
+    .map(function (p) { return p.x.toFixed(1) + ',' + p.y.toFixed(1); }).join(' ');
+  var poly = $('panelPoly');
+  poly.setAttribute('points', pts);
+  poly.setAttribute('fill', state.mode === 'pv' ? 'url(#sePanelPv)' : 'url(#sePanelThermal)');
+  $('panelClipPoly').setAttribute('points', pts);
+  var panelPoint = function (u, v) {
+    return {
+      x: lerp(lerp(panel.bl.x, panel.br.x, u), lerp(panel.tl.x, panel.tr.x, u), v),
+      y: lerp(lerp(panel.bl.y, panel.br.y, u), lerp(panel.tl.y, panel.tr.y, u), v)
+    };
+  };
+  [0.17, 0.34, 0.5, 0.67, 0.84].forEach(function (u, i) {
+    var a = panelPoint(u, 0), b = panelPoint(u, 1);
+    cellV[i].setAttribute('x1', a.x); cellV[i].setAttribute('y1', a.y);
+    cellV[i].setAttribute('x2', b.x); cellV[i].setAttribute('y2', b.y);
+  });
+  [0.25, 0.5, 0.75].forEach(function (v, i) {
+    var a = panelPoint(0, v), b = panelPoint(1, v);
+    cellH[i].setAttribute('x1', a.x); cellH[i].setAttribute('y1', a.y);
+    cellH[i].setAttribute('x2', b.x); cellH[i].setAttribute('y2', b.y);
+  });
+  var glint = $('panelGlint');
+  glint.setAttribute('y', panel.tl.y - 20);
+  glint.setAttribute('height', panelHeight + 70);
+  glint.setAttribute('opacity', beamOpacity > 0.03 ? beamOpacity.toFixed(3) : 0);
+  var lbl = $('panelLabel');
+  lbl.setAttribute('x', ((panel.tl.x + panel.tr.x) / 2).toFixed(1));
+  lbl.setAttribute('y', (panel.tl.y - 12).toFixed(1));
+  lbl.textContent = (state.mode === 'pv' ? 'Πάνελ ' : 'Συλλέκτης ') + state.panelTilt + '°';
+
+  // Ακτίνες ήλιου → επιφάνεια πάνελ
+  var wash = $('beamWash');
+  if (beamOpacity > 0.02) {
+    wash.setAttribute('points', sun.x.toFixed(1) + ',' + sun.y.toFixed(1) + ' ' +
+      panel.tl.x.toFixed(1) + ',' + panel.tl.y.toFixed(1) + ' ' +
+      panel.br.x.toFixed(1) + ',' + panel.br.y.toFixed(1));
+    wash.setAttribute('opacity', (beamOpacity * 0.10).toFixed(3));
+  } else wash.setAttribute('opacity', 0);
+  [0.08, 0.3, 0.52, 0.74, 0.94].forEach(function (u, i) {
+    var t = panelPoint(u, 0.55);
+    var ln = beamLines[i];
+    ln.setAttribute('x1', sun.x); ln.setAttribute('y1', sun.y);
+    ln.setAttribute('x2', t.x); ln.setAttribute('y2', t.y);
+    ln.setAttribute('opacity', beamOpacity > 0.02 ? beamOpacity.toFixed(3) : 0);
+  });
+
+  $('shadedBadge').style.display = ctx.isShaded ? '' : 'none';
+
+  var pct = clamp((state.hourSim - 5) / 16, 0, 1);
+  var prog = $('dayProgress');
+  prog.setAttribute('width', ((W - 80) * pct).toFixed(1));
+  prog.setAttribute('fill', ctx.isShaded ? '#fb923c' : '#facc15');
+  $('skyTime').textContent = fmtTime(state.hourSim) + ' · ' + Math.round(pct * 100) + '% ημέρας' +
+    (ctx.altNow > 0 ? ' · Ύψος ήλιου ' + fmtNum(altDeg, 1) + '°' : ' · Κάτω από τον ορίζοντα');
+  $('skySvg').setAttribute('aria-label', 'Ηλιακή τροχιά, ώρα ' + fmtTime(state.hourSim));
+}
+</script>
+
+<script>
+'use strict';
+/* ================= Render ================= */
+var lastDayData = null;
+
+function render() {
+  var ob2 = obstacle2();
+  var oh = effObstacleH();
+  var lossFactor = 1 - state.lossPct / 100;
+  var effectivePVal = state.pVal * state.panelCount;
+
+  var day = computeDayData(state.day, state.lat, oh, state.panelTilt,
+    state.panelAz, effectivePVal, state.mode, state.cloudPct, lossFactor, ob2);
+  lastDayData = day;
+  var monthly = computeMonthlyEnergy(state.lat, oh, state.panelTilt,
+    state.panelAz, effectivePVal, state.mode, state.cloudPct, lossFactor, ob2);
+  var annual = monthly.reduce(function (s, m) { return s + m.energy; }, 0);
+  var altMonthly = computeMonthlyEnergy(state.lat, oh, altTilt,
+    state.panelAz, effectivePVal, state.mode, state.cloudPct, lossFactor, ob2);
+  var altAnnual = altMonthly.reduce(function (s, m) { return s + m.energy; }, 0);
+
+  var sun = getSun(state.day, state.hourSim, state.lat);
+  var altDeg = sun.alt * RAD, azDeg = sun.az * RAD;
+  var shaded = sun.alt > 0 && isShaded(altDeg, azDeg, state.lat, oh, ob2);
+  var instant = panelPower(sun.alt, sun.az, oh, day.nVec, effectivePVal,
+    day.mult, day.cloudFactor, state.lat, lossFactor, ob2);
+  var maxNow = effectivePVal * day.mult * day.cloudFactor * lossFactor;
+  var effNow = maxNow > 0 ? instant / maxNow : 0;
+
+  updateSky({
+    altNow: sun.alt, altNowDeg: altDeg, azNowDeg: azDeg, isShaded: shaded,
+    instantPower: instant, effectivePVal: effectivePVal, mult: day.mult,
+    cloudFactor: day.cloudFactor, lossFactor: lossFactor, nVec: day.nVec, ob2: ob2
+  });
+
+  /* Metrics */
+  $('mPower').innerHTML = fmtPower(instant);
+  $('mPowerSub').textContent = 'στις ' + fmtTime(state.hourSim) + ' · ' +
+    (state.mode === 'pv' ? 'φωτοβολταϊκό' : 'συλλέκτης');
+  $('mEnergy').innerHTML = fmtNum(day.totalEnergy, 2) + ' <small>kWh</small>';
+  $('mEnergySub').textContent = dateFromDay(state.day);
+  $('mValue').innerHTML = fmtNum(day.totalEnergy * state.kwhPrice, 2) + ' <small>€</small>';
+  $('mValueSub').textContent = 'με ' + fmtNum(state.kwhPrice, 2) + ' €/kWh';
+  var st = $('mStatus'), stIcon = $('mStatusIcon');
+  var ICONS = {
+    sun: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>',
+    cloud: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19a4.5 4.5 0 0 0 .42-8.98 6 6 0 0 0-11.7 1.62A4 4 0 0 0 7 19Z"/></svg>',
+    rain: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 15a4.5 4.5 0 0 0 .42-8.98 6 6 0 0 0-11.7 1.62A4 4 0 0 0 7 15Z"/><path d="M8 19v2M12 18v2M16 19v2"/></svg>',
+    warn: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg>',
+    moon: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>'
+  };
+  if (shaded) {
+    // Η σκίαση έχει προτεραιότητα έναντι της συννεφιάς
+    st.textContent = 'ΥΠΟ ΣΚΙΑ'; st.className = 'v bad'; stIcon.innerHTML = ICONS.warn;
+    $('mStatusSub').textContent = 'το εμπόδιο κόβει τον ήλιο' +
+      (state.cloudPct > 0 ? ' · συννεφιά ' + state.cloudPct + '%' : '');
+  } else if (sun.alt <= 0) {
+    st.textContent = 'ΝΥΧΤΑ'; st.className = 'v'; stIcon.innerHTML = ICONS.moon;
+    $('mStatusSub').textContent = 'ήλιος κάτω από τον ορίζοντα';
+  } else if (state.cloudPct > 60) {
+    st.textContent = 'Συννεφιά ' + state.cloudPct + '%'; st.className = 'v'; stIcon.innerHTML = ICONS.rain;
+    $('mStatusSub').textContent = 'συντελεστής ×' + fmtNum(day.cloudFactor, 2);
+  } else if (state.cloudPct > 20) {
+    st.textContent = 'Μερική ' + state.cloudPct + '%'; st.className = 'v'; stIcon.innerHTML = ICONS.cloud;
+    $('mStatusSub').textContent = 'συντελεστής ×' + fmtNum(day.cloudFactor, 2);
+  } else {
+    st.textContent = 'ΗΛΙΟΦΑΝΕΙΑ'; st.className = 'v good'; stIcon.innerHTML = ICONS.sun;
+    $('mStatusSub').textContent = state.cloudPct > 0
+      ? 'συννεφιά ' + state.cloudPct + '% · συντελεστής ×' + fmtNum(day.cloudFactor, 2)
+      : 'χωρίς σκίαση αυτή την ώρα';
+  }
+
+  /* Power chart */
+  renderPowerChart(day, instant);
+
+  /* Sun info */
+  $('sunInfoSub').textContent = 'Στις ' + fmtTime(state.hourSim) + ' · ' + dateFromDay(state.day);
+  $('siAlt').innerHTML = fmtNum(altDeg, 1) + '°' + (sun.alt <= 0 ? ' <small>κάτω από ορίζοντα</small>' : '');
+  $('siAz').innerHTML = fmtNum(((azDeg % 360) + 360) % 360, 1) + '° <small>' + compass(azDeg) + '</small>';
+  $('siEff').innerHTML = fmtNum(effNow * 100, 0) + ' <small>%</small>';
+  $('siEffBar').style.width = (clamp(effNow, 0, 1) * 100).toFixed(1) + '%';
+  $('siCloud').innerHTML = fmtNum(day.cloudFactor * 100, 0) + ' <small>%</small>';
+  // Κλίση που φέρνει το πάνελ κάθετα στον ήλιο, για τον τρέχοντα
+  // προσανατολισμό: μεγιστοποιεί το A·sin(t)+B·cos(t)
+  var azDiff = (azDeg - state.panelAz) * DEG;
+  var A = Math.cos(sun.alt) * Math.cos(azDiff), B = Math.sin(sun.alt);
+  var perpTilt = clamp(Math.atan2(A, B) * RAD, 0, 90);
+  $('siTiltPerp').innerHTML = sun.alt > 0 ? fmtNum(perpTilt, 1) + '°' : '—';
+  $('siLat').innerHTML = fmtNum(Math.abs(state.lat), 2) + '°' + (state.lat >= 0 ? 'N' : 'S');
+
+  /* Monthly */
+  var curMonth = new Date(2025, 0, state.day).getMonth();
+  var maxM = Math.max.apply(null, monthly.map(function (m) { return m.energy; }).concat([0.001]));
+  $('monthlySub').textContent = 'Ενέργεια ανά μήνα · φωτισμένος ο μήνας της επιλεγμένης ημέρας';
+  $('monthlyAnnual').textContent = fmtNum(annual, 0) + ' kWh';
+  $('monthlyAnnualEur').textContent = fmtNum(annual * state.kwhPrice, 0) + ' € / έτος';
+  $('months').innerHTML = monthly.map(function (m, i) {
+    var hPct = Math.max(2, (m.energy / maxM) * 100);
+    return '<div class="month' + (i === curMonth ? ' now' : '') + '" title="' +
+      MONTH_FULL[i] + ': ' + fmtNum(m.energy, 1) + ' kWh · ' +
+      fmtNum(m.energy * state.kwhPrice, 2) + ' €">' +
+      '<div class="mv">' + fmtNum(m.energy, 0) + '</div>' +
+      '<div class="bar" style="height:' + hPct.toFixed(1) + '%"></div>' +
+      '<div class="ml">' + m.month + '</div></div>';
+  }).join('');
+
+  /* Payback */
+  var savings = annual * state.kwhPrice;
+  $('pbAnnual').innerHTML = fmtNum(annual, 0) + ' <small>kWh/έτος</small>';
+  $('pbSavings').innerHTML = fmtNum(savings, 0) + ' <small>€/έτος</small>';
+  var costInput = $('in-systemCost');
+  if (document.activeElement !== costInput) costInput.value = state.systemCost;
+  var total25 = savings * 25 - state.systemCost;
+  $('pb25').innerHTML = fmtNum(total25, 0) + ' <small>€</small>';
+  $('pb25').style.color = total25 >= 0 ? 'var(--green)' : 'var(--red)';
+  if (savings > 0 && state.systemCost > 0) {
+    var payback = state.systemCost / savings;
+    var py = Math.floor(payback);
+    var pm = Math.round((payback - py) * 12);
+    if (pm === 12) { py += 1; pm = 0; }
+    $('pbYears').innerHTML = py > 0
+      ? py + ' <small>χρ.</small> ' + pm + ' <small>μ.</small>'
+      : pm + ' <small>μήνες</small>';
+    $('pbVerdict').textContent = 'Με κόστος ' + fmtNum(state.systemCost, 0) + ' € και ετήσιο όφελος ' +
+      fmtNum(savings, 0) + ' €, η απόσβεση έρχεται σε περίπου ' + fmtNum(payback, 1) +
+      ' έτη. Σε 25 έτη το καθαρό κέρδος είναι ' + fmtNum(total25, 0) + ' €.';
+  } else {
+    $('pbYears').textContent = '—';
+    $('pbVerdict').textContent = savings <= 0
+      ? 'Με τις τρέχουσες ρυθμίσεις δεν παράγεται ενέργεια, οπότε δεν υπάρχει απόσβεση.'
+      : 'Βάλε κόστος συστήματος για να υπολογιστεί η απόσβεση.';
+  }
+
+  /* Scenario */
+  $('out-altTilt').textContent = altTilt + '°';
+  $('scCurLbl').textContent = 'Τρέχουσα κλίση ' + state.panelTilt + '°';
+  $('scAltLbl').textContent = 'Εναλλακτική κλίση ' + altTilt + '°';
+  $('scCur').innerHTML = fmtNum(annual, 0) + ' <small>kWh/έτος</small>';
+  $('scAlt').innerHTML = fmtNum(altAnnual, 0) + ' <small>kWh/έτος</small>';
+  var diff = altAnnual - annual;
+  var pct = annual > 0 ? (diff / annual) * 100 : 0;
+  var box = $('scBox');
+  if (Math.abs(diff) < 0.5) {
+    box.className = 'sc-box same';
+    $('scBoxLbl').textContent = 'Ίδια';
+    $('scBoxVal').textContent = '0 kWh (0,0%)';
+    $('scVerdict').textContent = 'Οι δύο κλίσεις δίνουν πρακτικά την ίδια ετήσια παραγωγή. Διαφορά εσόδων: 0 € / έτος.';
+  } else if (diff > 0) {
+    box.className = 'sc-box good';
+    $('scBoxLbl').textContent = 'Καλύτερη η εναλλακτική';
+    $('scBoxVal').textContent = '+' + fmtNum(diff, 0) + ' kWh (+' + fmtNum(pct, 1) + '%)';
+    $('scVerdict').textContent = 'Η κλίση ' + altTilt + '° κερδίζει κατά ' + fmtNum(diff, 0) +
+      ' kWh/έτος έναντι των ' + state.panelTilt + '°. Διαφορά εσόδων: +' +
+      fmtNum(diff * state.kwhPrice, 0) + ' € / έτος.';
+  } else {
+    box.className = 'sc-box bad';
+    $('scBoxLbl').textContent = 'Χειρότερη η εναλλακτική';
+    $('scBoxVal').textContent = fmtNum(diff, 0) + ' kWh (' + fmtNum(pct, 1) + '%)';
+    $('scVerdict').textContent = 'Η τρέχουσα κλίση ' + state.panelTilt + '° κερδίζει κατά ' +
+      fmtNum(-diff, 0) + ' kWh/έτος έναντι των ' + altTilt + '°. Διαφορά εσόδων: ' +
+      fmtNum(diff * state.kwhPrice, 0) + ' € / έτος.';
+  }
+
+  syncOutputs();
+}
+
+function renderPowerChart(day, instant) {
+  var cw = 560, ch = 238, padL = 44, padR = 14, padT = 22, padB = 30;
+  var iw = cw - padL - padR, ih = ch - padT - padB;
+  var maxP = Math.max.apply(null, day.powers.concat([1]));
+  var x = function (h) { return padL + ((h - 5) / 16) * iw; };
+  var y = function (p) { return padT + ih - (p / maxP) * ih; };
+  var line = '', area = '';
+  day.hours.forEach(function (h, i) {
+    var px = x(h).toFixed(1), py = y(day.powers[i]).toFixed(1);
+    line += (i === 0 ? 'M' : 'L') + px + ' ' + py + ' ';
+  });
+  area = line + 'L' + x(21).toFixed(1) + ' ' + y(0).toFixed(1) +
+    ' L' + x(5).toFixed(1) + ' ' + y(0).toFixed(1) + ' Z';
+  var grid = '';
+  [0.25, 0.5, 0.75, 1].forEach(function (f) {
+    var gy = y(maxP * f);
+    grid += '<line x1="' + padL + '" y1="' + gy.toFixed(1) + '" x2="' + (cw - padR) + '" y2="' + gy.toFixed(1) +
+      '" stroke="rgba(255,255,255,.07)" stroke-dasharray="3 4"/>' +
+      '<text x="' + (padL - 6) + '" y="' + (gy + 3).toFixed(1) +
+      '" fill="hsl(215 20% 55%)" font-size="10" text-anchor="end" font-family="JetBrains Mono">' +
+      fmtNum(maxP * f, 0) + '</text>';
+  });
+  var xlabels = '';
+  [5, 9, 13, 17, 21].forEach(function (h) {
+    xlabels += '<text x="' + x(h).toFixed(1) + '" y="' + (ch - 8) +
+      '" fill="hsl(215 20% 55%)" font-size="10.5" text-anchor="middle" font-family="JetBrains Mono">' +
+      fmtTime(h) + '</text>';
+  });
+  var tips = '';
+  day.hours.forEach(function (h, i) {
+    tips += '<circle cx="' + x(h).toFixed(1) + '" cy="' + y(day.powers[i]).toFixed(1) +
+      '" r="7" fill="transparent"><title>' + fmtTime(h) + ' — Ισχύς: ' +
+      fmtNum(day.powers[i], 1) + ' W</title></circle>';
+  });
+  var cx = x(clamp(state.hourSim, 5, 21)), cy = y(instant);
+  var labelAnchor = cx > cw - 110 ? 'end' : 'start';
+  var labelX = cx > cw - 110 ? cx - 9 : cx + 9;
+  $('powerChart').innerHTML =
+    '<svg class="chart-svg" viewBox="0 0 ' + cw + ' ' + ch + '" role="img" aria-label="Γράφημα ισχύος ημέρας">' +
+    '<defs><linearGradient id="pwFill" x1="0" y1="0" x2="0" y2="1">' +
+    '<stop offset="5%" stop-color="hsl(43 96% 56%)" stop-opacity="0.4"/><stop offset="95%" stop-color="hsl(43 96% 56%)" stop-opacity="0.02"/>' +
+    '</linearGradient></defs>' +
+    grid +
+    '<path d="' + area + '" fill="url(#pwFill)"/>' +
+    '<path d="' + line + '" fill="none" stroke="hsl(43 96% 56%)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>' +
+    '<line x1="' + cx.toFixed(1) + '" y1="' + padT + '" x2="' + cx.toFixed(1) + '" y2="' + (padT + ih) +
+    '" stroke="rgba(255,255,255,.35)" stroke-dasharray="4 4"/>' +
+    '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="5" fill="#fff" stroke="hsl(25 95% 53%)" stroke-width="2.5"/>' +
+    '<text x="' + labelX.toFixed(1) + '" y="' + Math.max(14, cy - 10).toFixed(1) +
+    '" fill="#fff" font-size="12" font-weight="700" text-anchor="' + labelAnchor +
+    '" font-family="JetBrains Mono">' + fmtTime(state.hourSim) + ' · ' + fmtNum(instant, 0) + ' W</text>' +
+    '<line x1="' + padL + '" y1="' + (padT + ih) + '" x2="' + (cw - padR) + '" y2="' + (padT + ih) +
+    '" stroke="hsl(217 33% 24%)"/>' +
+    xlabels + tips + '</svg>';
+  $('powerSub').textContent = 'Παραγωγή ανά ώρα (W) · μέγιστο ' + fmtNum(maxP, 0) + ' W';
+}
+
+/* ================= Controls ================= */
+var SLIDERS = [
+  ['lat', function (v) { return fmtNum(v, 1) + '°'; }],
+  ['obstacleH', function (v) { return v + '°'; }],
+  ['panelHeightM', function (v) { return fmtNum(v, 1) + ' μ'; }],
+  ['obstacleHeightM', function (v) { return fmtNum(v, 1) + ' μ'; }],
+  ['obstacleDistanceM', function (v) { return fmtNum(v, 0) + ' μ'; }],
+  ['obstacle2H', function (v) { return v + '°'; }],
+  ['obstacle2Az', function (v) { return v + '°'; }],
+  ['obstacle2Width', function (v) { return v + '°'; }],
+  ['lossPct', function (v) { return v + '%'; }],
+  ['kwhPrice', function (v) { return fmtNum(v, 2) + ' €'; }],
+  ['day', function (v) { return String(v); }],
+  ['panelTilt', function (v) { return v + '°'; }],
+  ['panelAz', function (v) { return v + '° ' + compass(v); }],
+  ['cloudPct', function (v) { return v + '%'; }],
+  ['hourSim', function (v) { return fmtTime(v); }]
+];
+
+function syncOutputs() {
+  SLIDERS.forEach(function (pair) {
+    var key = pair[0];
+    var input = $('in-' + key);
+    if (document.activeElement !== input) input.value = state[key];
+    $('out-' + key).textContent = pair[1](state[key]);
+  });
+  $('obstacle2Extra').hidden = state.obstacle2H <= 0;
+  $('shadeMetres').hidden = state.shadeMode !== 'metres';
+  $('shadeAngle').hidden = state.shadeMode !== 'angle';
+  $('shadeModeMetres').classList.toggle('active', state.shadeMode === 'metres');
+  $('shadeModeAngle').classList.toggle('active', state.shadeMode === 'angle');
+  var ang = shadeAngleDeg();
+  if (state.shadeMode === 'metres') {
+    var diffM = state.obstacleHeightM - state.panelHeightM;
+    $('shadeResult').innerHTML = diffM > 0
+      ? 'Διαφορά ύψους <b>' + fmtNum(diffM, 1) + ' μ</b> στα <b>' + fmtNum(state.obstacleDistanceM, 0) +
+        ' μ</b> → γωνία σκίασης <b>' + fmtNum(ang, 1) + '°</b>'
+      : 'Το εμπόδιο δεν ξεπερνά το ύψος του πάνελ → γωνία σκίασης <b>0°</b> (χωρίς σκίαση).';
+  }
+  $('shadeNoon').innerHTML = noonShadeText(ang);
+  $('pValLabel').textContent = state.mode === 'pv' ? 'Ισχύς (W)' : 'τ.μ. συλλέκτη';
+  if (document.activeElement !== $('in-pVal')) $('in-pVal').value = state.pVal;
+  if (document.activeElement !== $('in-panelCount')) $('in-panelCount').value = state.panelCount;
+  if (document.activeElement !== $('in-mode')) $('in-mode').value = state.mode;
+  var monthSel = $('in-month');
+  var mi = MONTH_MID.indexOf(state.day);
+  monthSel.value = mi >= 0 ? String(MONTH_MID[mi]) : 'custom';
+}
+
+/* PmSlider: κουμπιά −/+ σε κάθε slider, με clamp στα όρια */
+function wrapSliders() {
+  document.querySelectorAll('input[type=range]').forEach(function (input) {
+    if (input.parentNode.classList.contains('pm-row')) return;
+    var row = document.createElement('div');
+    row.className = 'pm-row';
+    input.parentNode.insertBefore(row, input);
+    var mk = function (label, sign) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pm-btn';
+      b.textContent = sign < 0 ? '−' : '+';
+      b.setAttribute('aria-label', label);
+      b.addEventListener('click', function () {
+        var step = parseFloat(input.step) || 1;
+        var min = parseFloat(input.min), max = parseFloat(input.max);
+        var next = Math.round((parseFloat(input.value) + sign * step) * 1e6) / 1e6;
+        if (!isNaN(min)) next = Math.max(min, next);
+        if (!isNaN(max)) next = Math.min(max, next);
+        input.value = next;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+      return b;
+    };
+    row.appendChild(mk('Μείωση', -1));
+    row.appendChild(input);
+    row.appendChild(mk('Αύξηση', 1));
+  });
+}
+
+function initControls() {
+  wrapSliders();
+  $('shadeModeMetres').addEventListener('click', function () { state.shadeMode = 'metres'; render(); });
+  $('shadeModeAngle').addEventListener('click', function () { state.shadeMode = 'angle'; render(); });
+  $('shadePresetBtn').addEventListener('click', function () {
+    state.shadeMode = 'metres';
+    state.panelHeightM = 7;      // 2όροφη: πάνελ/μπαλκόνι ~7μ
+    state.obstacleHeightM = 19;  // 6όροφη απέναντι ~19μ
+    state.obstacleDistanceM = 21;
+    render();
+  });
+  var monthSel = $('in-month');
+  monthSel.innerHTML = '<option value="custom">-- Ακριβής ημέρα --</option>' +
+    MONTH_FULL.map(function (m, i) {
+      return '<option value="' + MONTH_MID[i] + '">' + m + '</option>';
+    }).join('');
+  monthSel.addEventListener('change', function () {
+    if (monthSel.value !== 'custom') { state.day = parseInt(monthSel.value, 10); render(); }
+  });
+
+  SLIDERS.forEach(function (pair) {
+    var key = pair[0];
+    $('in-' + key).addEventListener('input', function (e) {
+      state[key] = parseFloat(e.target.value);
+      if (key === 'hourSim' && playing) setPlaying(false);
+      render();
+    });
+  });
+
+  $('in-mode').addEventListener('change', function (e) {
+    state.mode = e.target.value;
+    state.pVal = state.mode === 'pv' ? 400 : 3;
+    render();
+  });
+  $('in-pVal').addEventListener('input', function (e) {
+    state.pVal = parseFloat(e.target.value) || 0;
+    render();
+  });
+  $('in-panelCount').addEventListener('input', function (e) {
+    state.panelCount = Math.max(1, parseInt(e.target.value, 10) || 1);
+    render();
+  });
+  $('in-systemCost').addEventListener('input', function (e) {
+    state.systemCost = Math.max(0, parseFloat(e.target.value) || 0);
+    render();
+  });
+  $('in-altTilt').addEventListener('input', function (e) {
+    altTilt = parseFloat(e.target.value);
+    render();
+  });
+
+  $('optimalBtn').addEventListener('click', function () {
+    var best = findOptimalTilt(state.lat, effObstacleH(), state.panelAz,
+      state.pVal * state.panelCount, state.mode, state.cloudPct,
+      1 - state.lossPct / 100, obstacle2());
+    state.panelTilt = best;
+    render();
+  });
+
+  /* Geocode πόλης (Nominatim) */
+  var geoBtn = $('geoBtn');
+  function geocode() {
+    var q = $('cityInput').value.trim();
+    var msg = $('geoMsg');
+    if (!q) { msg.textContent = 'Γράψε πρώτα μια πόλη.'; return; }
+    geoBtn.disabled = true;
+    $('geoIcon').classList.add('spin');
+    msg.textContent = 'Αναζήτηση…';
+    fetch('https://nominatim.openstreetmap.org/search?q=' + encodeURIComponent(q) + '&format=json&limit=1')
+      .then(function (r) { return r.json(); })
+      .then(function (results) {
+        if (results && results.length > 0) {
+          var foundLat = parseFloat(results[0].lat);
+          var foundName = results[0].display_name.split(',')[0];
+          state.lat = Math.round(foundLat * 1000) / 1000;
+          msg.textContent = foundName + ' → ' + fmtNum(foundLat, 3) + '°' + (foundLat >= 0 ? 'N' : 'S');
+          render();
+        } else {
+          msg.textContent = 'Δεν βρέθηκε. Δοκίμασε άλλο όνομα.';
+        }
+      })
+      .catch(function () { msg.textContent = 'Σφάλμα σύνδεσης. Δοκίμασε ξανά.'; })
+      .finally(function () {
+        geoBtn.disabled = false;
+        $('geoIcon').classList.remove('spin');
+      });
+  }
+  geoBtn.addEventListener('click', geocode);
+  $('cityInput').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') geocode();
+  });
+}
+
+/* ================= Play «Κίνηση ημέρας» ================= */
+function setPlaying(on) {
+  playing = on;
+  var btn = $('playBtn');
+  btn.classList.toggle('playing', on);
+  btn.setAttribute('aria-label', on ? 'Παύση κίνησης ήλιου' : 'Έναρξη κίνησης ήλιου');
+  $('playLbl').textContent = on ? 'Παύση' : 'Κίνηση ημέρας';
+  $('playIcon').innerHTML = on
+    ? '<path d="M7 4.5h3.6v15H7Z"/><path d="M13.4 4.5H17v15h-3.6Z"/>'
+    : '<path d="M6 4.5v15l13-7.5Z"/>';
+  if (on) {
+    if (state.hourSim >= 21) state.hourSim = 5;
+    playTimer = window.setInterval(function () {
+      var next = state.hourSim + 0.07;
+      if (next > 21) next = 5;
+      state.hourSim = next;
+      render();
+    }, 100);
+  } else if (playTimer) {
+    window.clearInterval(playTimer);
+    playTimer = null;
+  }
+}
+
+/* ================= Tooltip τροχιάς ================= */
+function initTooltip() {
+  var wrap = $('skyWrap'), tip = $('skyTip'), svg = $('skySvg');
+  function move(e) {
+    var rect = svg.getBoundingClientRect();
+    var sx = ((e.clientX - rect.left) / rect.width) * W;
+    var sy = ((e.clientY - rect.top) / rect.height) * H;
+    var closest = null, minDist = Infinity;
+    trajPoints.forEach(function (p) {
+      var dist = Math.hypot(p.x - sx, p.y - sy);
+      if (dist < minDist && dist < 34) { minDist = dist; closest = p; }
+    });
+    if (closest) {
+      tip.textContent = fmtTime(closest.h) + ' — ' + fmtNum(closest.pw, 1) + ' W' +
+        (closest.shaded ? ' (σκίαση)' : '');
+      tip.style.left = (((e.clientX - rect.left) / rect.width) * 100) + '%';
+      tip.style.top = (((e.clientY - rect.top) / rect.height) * 100) + '%';
+      tip.style.display = 'block';
+    } else {
+      tip.style.display = 'none';
+    }
+  }
+  svg.addEventListener('pointermove', move);
+  svg.addEventListener('pointerleave', function () { tip.style.display = 'none'; });
+}
+
+/* ================= Export (CSV + PDF/εκτύπωση) ================= */
+function shadeParamsText() {
+  return state.shadeMode === 'metres'
+    ? 'πάνελ ' + fmtNum(state.panelHeightM, 1) + 'μ, εμπόδιο ' + fmtNum(state.obstacleHeightM, 1) +
+      'μ στα ' + fmtNum(state.obstacleDistanceM, 0) + 'μ → ' + fmtNum(shadeAngleDeg(), 1) + '°'
+    : fmtNum(shadeAngleDeg(), 1) + '°';
+}
+function downloadBlob(blob, filename) {
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  window.setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+}
+function exportCsv() {
+  if (!lastDayData) return;
+  var dec = function (v, d) { return v.toFixed(d).replace('.', ','); };
+  var rows = [
+    ['Solar Expert - Αναφορά Ημέρας'],
+    ['Ημέρα Έτους: ' + state.day, 'Γεωγρ. Πλάτος: ' + dec(state.lat, 2) + '°',
+      'Σύστημα: ' + (state.mode === 'pv' ? 'Φωτοβολταϊκό' : 'Ηλιακός Συλλέκτης')],
+    ['Κλίση Πάνελ: ' + state.panelTilt + '°', 'Προσανατολισμός: ' + state.panelAz + '°',
+      'Σκίαση: ' + shadeParamsText()],
+    [(state.mode === 'pv' ? 'Ισχύς: ' + state.pVal + ' W' : 'Συλλέκτης: ' + state.pVal + ' τ.μ.'),
+      'Πλήθος: ' + state.panelCount, 'Τιμή kWh: ' + dec(state.kwhPrice, 2) + ' €',
+      'Συννεφιά: ' + state.cloudPct + '%', 'Απώλειες: ' + state.lossPct + '%'],
+    ['Συνολική Ενέργεια: ' + dec(lastDayData.totalEnergy, 3) + ' kWh',
+      'Κέρδος: ' + dec(lastDayData.totalEnergy * state.kwhPrice, 2) + ' €'],
+    [],
+    ['Ώρα', 'Ισχύς (W)']
+  ];
+  lastDayData.hours.forEach(function (h, i) {
+    rows.push([fmtTime(h), dec(lastDayData.powers[i], 2)]);
+  });
+  // BOM + ; ώστε τα ελληνικά και τα δεκαδικά να ανοίγουν σωστά στο Excel
+  var csv = rows.map(function (r) { return r.join(';'); }).join('\r\n');
+  downloadBlob(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }),
+    'solar_export_day' + state.day + '.csv');
+}
+function reportHtml() {
+  var rows = lastDayData.hours.map(function (h, i) {
+    return '<tr><td>' + fmtTime(h) + '</td><td>' + fmtNum(lastDayData.powers[i], 2) + ' W</td></tr>';
+  }).join('');
+  return '<!DOCTYPE html><html lang="el"><head><meta charset="UTF-8">' +
+    '<title>Solar Expert — Αναφορά</title><style>' +
+    'body{font-family:Arial,sans-serif;padding:24px;color:#111}h1{color:#1a1a2e}' +
+    'table{border-collapse:collapse;width:100%;margin-top:20px}' +
+    'th{background:#1a1a2e;color:#fff;padding:8px;text-align:left}' +
+    'td{padding:6px 8px;border:1px solid #ddd}tr:nth-child(even){background:#f5f5f5}' +
+    '.meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0}' +
+    '.meta div{background:#f0f0f0;padding:8px;border-radius:4px;font-size:13px}' +
+    '.summary{background:#e8f5e9;padding:12px;border-radius:6px;margin:16px 0;font-size:15px;font-weight:bold}' +
+    '.foot{font-size:11px;color:#666;margin-top:16px}</style></head><body>' +
+    '<h1>Solar Expert — Αναφορά</h1><div class="meta">' +
+    '<div>Ημέρα Έτους: <b>' + state.day + '</b> (' + dateFromDay(state.day) + ')</div>' +
+    '<div>Γεωγρ. Πλάτος: <b>' + fmtNum(state.lat, 2) + '°</b></div>' +
+    '<div>Σύστημα: <b>' + (state.mode === 'pv' ? 'Φωτοβολταϊκό' : 'Ηλιακός Συλλέκτης') + '</b></div>' +
+    '<div>Κλίση: <b>' + state.panelTilt + '°</b> | Προσ/σμός: <b>' + state.panelAz + '°</b></div>' +
+    '<div>Σκίαση: <b>' + shadeParamsText() + '</b></div>' +
+    '<div>Συννεφιά: <b>' + state.cloudPct + '%</b> | Απώλειες: <b>' + state.lossPct + '%</b></div>' +
+    '<div>' + (state.mode === 'pv' ? 'Ισχύς: <b>' + state.pVal + ' W</b>' : 'Συλλέκτης: <b>' + state.pVal + ' τ.μ.</b>') +
+    ' × ' + state.panelCount + '</div>' +
+    '<div>Τιμή kWh: <b>' + fmtNum(state.kwhPrice, 2) + ' €</b></div></div>' +
+    '<div class="summary">Συνολική Ενέργεια: ' + fmtNum(lastDayData.totalEnergy, 3) +
+    ' kWh &nbsp;|&nbsp; Κέρδος Ημέρας: ' + fmtNum(lastDayData.totalEnergy * state.kwhPrice, 2) + ' €</div>' +
+    '<table><thead><tr><th>Ώρα</th><th>Ισχύς (W)</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+    '<p class="foot">Solar Expert v1.0 — Ταχμαζίδης Γιώργος, 4/2026 · Απλοποιημένο αστρονομικό μοντέλο (±2° ακρίβεια), ηλιακή ώρα.</p>' +
+    '<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+</script>
+</body></html>';
+}
+function exportPdf() {
+  if (!lastDayData) return;
+  var html = reportHtml();
+  var win = null;
+  try { win = window.open('', '_blank'); } catch (e) { win = null; }
+  if (win && win.document) {
+    win.document.write(html);
+    win.document.close();
+    win.focus();
+    window.setTimeout(function () { try { win.print(); } catch (e) {} }, 350);
+  } else {
+    // Αν το παράθυρο μπλοκαριστεί, κατέβασε την αναφορά για εκτύπωση/PDF
+    downloadBlob(new Blob([html], { type: 'text/html;charset=utf-8' }),
+      'solar_report_day' + state.day + '.html');
+  }
+}
+
+/* ================= Έργα (ProjectManager) ================= */
+var PROJECTS_KEY = 'solarpath_projects';
+var projectsMemory = null; // fallback αν το localStorage δεν είναι διαθέσιμο
+function readProjects() {
+  if (projectsMemory) return projectsMemory;
+  try {
+    var list = JSON.parse(localStorage.getItem(PROJECTS_KEY) || '[]');
+    return Array.isArray(list) ? list : [];
+  } catch (e) { return projectsMemory || []; }
+}
+function persistProjects(list) {
+  projectsMemory = list;
+  try { localStorage.setItem(PROJECTS_KEY, JSON.stringify(list)); } catch (e) {}
+  renderProjectList();
+}
+function renderProjectList() {
+  var projects = readProjects();
+  var wrap = $('projectList');
+  if (!projects.length) {
+    wrap.innerHTML = '<p style="font-size:13px;color:var(--muted-fg);text-align:center;padding:22px 0">Δεν υπάρχουν αποθηκευμένα έργα</p>';
+    return;
+  }
+  wrap.innerHTML = '';
+  projects.forEach(function (proj) {
+    var row = document.createElement('div');
+    row.className = 'proj-row';
+    var info = document.createElement('div');
+    info.className = 'grow';
+    var name = document.createElement('div');
+    name.className = 'name'; name.textContent = proj.name;
+    var date = document.createElement('div');
+    date.className = 'date'; date.textContent = proj.saved || '';
+    info.appendChild(name); info.appendChild(date);
+    var loadBtn = document.createElement('button');
+    loadBtn.className = 'btn small'; loadBtn.textContent = 'Φόρτωση';
+    loadBtn.addEventListener('click', function () { loadProject(proj); });
+    var delBtn = document.createElement('button');
+    delBtn.className = 'btn small'; delBtn.textContent = 'Διαγραφή';
+    delBtn.style.color = 'var(--red)';
+    delBtn.addEventListener('click', function () {
+      persistProjects(readProjects().filter(function (x) { return x.id !== proj.id; }));
+    });
+    row.appendChild(info); row.appendChild(loadBtn); row.appendChild(delBtn);
+    wrap.appendChild(row);
+  });
+}
+function loadProject(proj) {
+  if (!proj || !proj.state) return;
+  var saved = proj.state;
+  Object.keys(state).forEach(function (key) {
+    if (saved[key] != null && typeof saved[key] === typeof state[key]) state[key] = saved[key];
+  });
+  if (typeof saved.altTilt === 'number') {
+    altTilt = clamp(saved.altTilt, 0, 90);
+    $('in-altTilt').value = altTilt;
+  }
+  $('projectsDlg').close();
+  render();
+}
+function saveProject() {
+  var projects = readProjects();
+  var label = $('projectName').value.trim() || ('Έργο ' + (projects.length + 1));
+  var snapshot = {};
+  Object.keys(state).forEach(function (k) { snapshot[k] = state[k]; });
+  snapshot.altTilt = altTilt;
+  var project = {
+    id: String(Date.now()),
+    name: label,
+    saved: new Date().toLocaleDateString('el-GR'),
+    state: snapshot
+  };
+  $('projectName').value = '';
+  persistProjects([project].concat(projects));
+}
+
+/* ================= Info: δυνατότητες ================= */
+function buildInfoFeatures() {
+  var features = [
+    ['Ηλιακή Τροχιά', 'Οπτικοποίηση ανατολής/δύσης & ύψους ήλιου για κάθε ημέρα'],
+    ['Ενεργειακή Ανάλυση', 'Υπολογισμός στιγμιαίας ισχύος & συνολικής ημερήσιας ενέργειας (kWh)'],
+    ['Σκίαση σε μέτρα', 'Ύψος πάνελ, ύψος εμποδίου και απόσταση — η γωνία σκίασης υπολογίζεται μόνη της (ή κατευθείαν με γωνία)'],
+    ['Καιρός', 'Επίδραση συννεφιάς στην παραγόμενη ενέργεια'],
+    ['Γεωκωδικοποίηση', 'Αυτόματη εύρεση συντεταγμένων από όνομα πόλης'],
+    ['Οικονομική Εκτίμηση', 'Υπολογισμός ημερήσιου κέρδους και απόσβεσης βάσει τιμής kWh και δικού σου κόστους'],
+    ['Έργα', 'Αποθήκευση, φόρτωση και διαγραφή σεναρίων με όνομα, σε αυτή τη συσκευή'],
+    ['Εξαγωγή', 'CSV για Excel και αναφορά για εκτύπωση / PDF']
+  ];
+  $('infoFeatures').innerHTML = features.map(function (f) {
+    return '<div class="feature"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>' +
+      '<div><div class="t">' + f[0] + '</div><div class="d">' + f[1] + '</div></div></div>';
+  }).join('');
+}
+
+/* ================= Sidebar / dialog / init ================= */
+function initChrome() {
+  var sidebar = $('sidebar'), overlay = $('overlay');
+  function openSidebar(open) {
+    sidebar.classList.toggle('open', open);
+    overlay.classList.toggle('show', open);
+  }
+  $('openSidebar').addEventListener('click', function () { openSidebar(true); });
+  $('closeSidebar').addEventListener('click', function () { openSidebar(false); });
+  overlay.addEventListener('click', function () { openSidebar(false); });
+
+  var wireDialog = function (dlgId, openId, closeId, onOpen) {
+    var dlg = $(dlgId);
+    if (openId) $(openId).addEventListener('click', function () {
+      if (onOpen) onOpen();
+      dlg.showModal();
+    });
+    $(closeId).addEventListener('click', function () { dlg.close(); });
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+    return dlg;
+  };
+  wireDialog('infoDlg', 'infoBtn', 'infoClose');
+  wireDialog('projectsDlg', 'projectsBtn', 'projectsClose', renderProjectList);
+  var exportDlg = wireDialog('exportDlg', 'exportBtn', 'exportClose');
+  $('projectSave').addEventListener('click', saveProject);
+  $('projectName').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') saveProject();
+  });
+  $('exportCsvBtn').addEventListener('click', function () { exportCsv(); exportDlg.close(); });
+  $('exportPdfBtn').addEventListener('click', function () { exportPdf(); exportDlg.close(); });
+  $('playBtn').addEventListener('click', function () { setPlaying(!playing); });
+}
+
+buildSkyStatic();
+initControls();
+initTooltip();
+initChrome();
+buildInfoFeatures();
+$('in-altTilt').value = altTilt;
+render();
+</script>
+</body>
+</html>
