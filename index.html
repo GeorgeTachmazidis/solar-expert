@@ -194,6 +194,7 @@
   .se-beam{stroke-dasharray:13 10; animation:se-beam-flow 1.15s linear infinite}
   .se-sun-rays{transform-box:fill-box; transform-origin:center; animation:se-sun-spin 46s linear infinite}
   .se-cloud{animation:se-cloud-drift ease-in-out infinite alternate}
+  .cloud-wrap{transition:opacity .65s ease, transform .65s ease}
   .se-star{animation:se-twinkle 2.8s ease-in-out infinite}
   .se-glint{animation:se-glint 3.8s ease-in-out infinite}
   .info-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px 16px}
@@ -261,6 +262,7 @@
   @media (prefers-reduced-motion: reduce){
     html{scroll-behavior:auto}
     .se-beam,.se-sun-rays,.se-cloud,.se-star,.se-glint{animation:none}
+    .cloud-wrap{transition:none}
     .sidebar.open{animation:none}
   }
 
@@ -308,16 +310,25 @@
   .monthly-card .sub{font-size:11.5px; color:var(--muted-fg)}
   .months{flex:1; min-height:0; height:auto; padding-top:6px}
   .month .ml{margin-top:4px}
-  .power-card{flex:.92 1 0; display:flex; flex-direction:column}
+  .power-card{flex:.72 1 0; display:flex; flex-direction:column}
   #powerChart{flex:1; min-height:0}
   .chart-svg{width:100%; height:100%}
-  .sun-card{flex:.68 1 0; display:flex; flex-direction:column}
-  .info-grid{grid-template-columns:repeat(3,1fr); gap:7px 12px; flex:1; align-content:center}
+  .sun-card{flex:1 1 0; display:flex; flex-direction:column}
+  .info-grid{grid-template-columns:repeat(3,1fr); gap:5px 12px; flex:1; align-content:center}
   .info-item .k{font-size:9.5px; line-height:1.25}
-  .info-item .v{font-size:17px; margin-top:1px; white-space:nowrap}
+  .info-item .v{font-size:16.5px; margin-top:1px; white-space:nowrap}
   .eff-bar{margin-top:4px; height:6px}
-  .payback-card{flex:1 1 0; display:flex; flex-direction:column; overflow:hidden}
-  .scenario-card{flex:1.18 1 0; display:flex; flex-direction:column; overflow:hidden}
+  .day-stats{display:grid; grid-template-columns:repeat(5,1fr); gap:6px;
+    border-top:1px dashed hsl(217 33% 20%); margin-top:7px; padding-top:7px}
+  .day-stat{min-width:0}
+  .day-stat .k{font-size:8.5px; font-weight:600; letter-spacing:.04em; text-transform:uppercase;
+    color:var(--muted-fg); line-height:1.25}
+  .day-stat .v{font-family:'JetBrains Mono',monospace; font-size:14.5px; font-weight:600;
+    margin-top:2px; white-space:nowrap}
+  .day-stat.shaded .v{color:#fca5a5}
+  .day-stat.unshaded .v{color:#4ade80}
+  .payback-card{flex:.95 1 0; display:flex; flex-direction:column; overflow:hidden}
+  .scenario-card{flex:1.05 1 0; display:flex; flex-direction:column; overflow:hidden}
   .scenario-card input[type=range]{height:22px}
   .scenario-card .pm-btn{width:28px;height:28px}
   .kv{padding:3px 0}
@@ -356,8 +367,9 @@
     .page-head h2{font-size:19px}
     main{padding:10px 12px 12px}
     .dashboard{grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr)}
-    .info-grid{grid-template-columns:1fr 1fr}
-    .info-item .v{font-size:16px}
+    .info-grid{grid-template-columns:repeat(3,1fr)}
+    .info-item .v{font-size:15px}
+    .day-stat .v{font-size:13.5px}
   }
   /* Mobile: bottom tabs, each tab one screen */
   @media (max-width:720px){
@@ -380,11 +392,18 @@
     body[data-mobile-tab="econ"] [data-tab]:not([data-tab="econ"]),
     body[data-mobile-tab="settings"] [data-tab]{display:none !important}
     .sky-card{flex:0 0 auto; order:1}
-    .sky-wrap{aspect-ratio:800/520; flex:none; width:100%}
+    .sky-wrap{aspect-ratio:800/468; flex:none; width:100%}
     .play-btn{min-height:44px; padding:8px 14px; right:8px; top:8px}
-    .sun-card{flex:1 1 0; order:2}
-    .info-grid{grid-template-columns:repeat(3,1fr); gap:10px 12px}
-    .info-item .v{font-size:19px}
+    .sun-card{flex:1 1 0; order:2; min-height:0; overflow:hidden; padding:10px 13px}
+    .info-grid{grid-template-columns:repeat(3,1fr); gap:8px 12px; flex:1.15 1 0; align-content:space-evenly}
+    .info-item .k{font-size:10.5px}
+    .info-item .v{font-size:18px}
+    .day-stats{grid-template-columns:repeat(6,1fr); gap:10px; flex:1 1 0;
+      align-content:space-evenly; margin-top:8px; padding-top:10px}
+    .day-stat{grid-column:span 2}
+    .day-stat.wide{grid-column:span 3}
+    .day-stat .k{font-size:10.5px}
+    .day-stat .v{font-size:19px; margin-top:3px}
     .power-card{flex:1.15 1 0; order:1}
     .monthly-card{flex:1 1 0; order:2}
     .payback-card{flex:1 1 0; order:1}
@@ -419,10 +438,18 @@
     .overlay{display:none !important}
     .dlg-body{padding:18px}
   }
-  @media (max-width:720px) and (max-height:760px){
-    .metric .s{display:none}
+  @media (max-width:720px) and (max-height:820px){
+    .sky-wrap{aspect-ratio:800/418}
+    .metric{padding:5px 10px 6px}
+    .metric .v{font-size:17px}
+    .sun-card{padding:9px 13px}
     .info-item .v{font-size:17px}
     .info-grid{gap:6px 10px}
+    .day-stats{gap:8px 10px; padding-top:8px; margin-top:6px}
+    .day-stat .v{font-size:18px}
+  }
+  @media (max-width:720px) and (max-height:760px){
+    .metric .s{display:none}
   }
 </style>
 <link rel="manifest" href="manifest.webmanifest">
@@ -767,6 +794,13 @@
             <div class="info-item"><div class="k">Συντ. συννεφιάς</div><div class="v" id="siCloud">–</div></div>
             <div class="info-item"><div class="k">Πλάτος</div><div class="v" id="siLat">–</div></div>
           </div>
+          <div class="day-stats" title="Ώρες σε ηλιακή ώρα — το ηλιακό μεσημέρι είναι 12:00">
+            <div class="day-stat"><div class="k">Ανατολή</div><div class="v" id="siSunrise">–</div></div>
+            <div class="day-stat"><div class="k">Δύση</div><div class="v" id="siSunset">–</div></div>
+            <div class="day-stat"><div class="k">Διάρκεια ημέρας</div><div class="v" id="siDayLen">–</div></div>
+            <div class="day-stat wide shaded"><div class="k">Ώρες σκίασης σήμερα</div><div class="v" id="siShadedH">–</div></div>
+            <div class="day-stat wide unshaded"><div class="k">Ώρες χωρίς σκίαση</div><div class="v" id="siUnshadedH">–</div></div>
+          </div>
         </div>
         <div class="card payback-card" data-tab="econ">
           <h3><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>Απόσβεση Επένδυσης</h3>
@@ -1059,6 +1093,39 @@ function obstacle2() {
     : null;
 }
 
+/* Ανατολή/δύση/διάρκεια ημέρας & ώρες σκίασης για την επιλεγμένη ημέρα.
+   Ίδιο μοντέλο με τη σκηνή: ηλιακή ώρα, μεσημέρι = 12:00. */
+function daySunStats(ob2) {
+  var dec = 23.45 * Math.sin(DEG * (360 / 365) * (state.day - 81));
+  var cosHa = -Math.tan(state.lat * DEG) * Math.tan(dec * DEG);
+  var sunrise, sunset, dayLen;
+  if (cosHa <= -1) { sunrise = null; sunset = null; dayLen = 24; }
+  else if (cosHa >= 1) { sunrise = null; sunset = null; dayLen = 0; }
+  else {
+    var halfDay = Math.acos(cosHa) * RAD / 15;
+    sunrise = 12 - halfDay; sunset = 12 + halfDay; dayLen = 2 * halfDay;
+  }
+  var shadedH = 0;
+  if (dayLen > 0) {
+    var oh = effObstacleH();
+    var start = sunrise == null ? 0 : sunrise;
+    var step = 1 / 60, steps = Math.round(dayLen / step);
+    for (var i = 0; i < steps; i++) {
+      var h = start + (i + 0.5) * step;
+      var s = getSun(state.day, h, state.lat);
+      if (s.alt > 0 && isShaded(s.alt * RAD, s.az * RAD, state.lat, oh, ob2)) shadedH += step;
+    }
+    shadedH = Math.min(shadedH, dayLen);
+  }
+  return { sunrise: sunrise, sunset: sunset, dayLen: dayLen,
+    shadedH: shadedH, unshadedH: Math.max(0, dayLen - shadedH) };
+}
+function fmtDuration(hours) {
+  var totalMin = Math.round(hours * 60);
+  var hh = Math.floor(totalMin / 60), mm = totalMin % 60;
+  return hh + 'ω ' + (mm < 10 ? '0' : '') + mm + 'λ';
+}
+
 /* ================= Helpers ================= */
 var $ = function (id) { return document.getElementById(id); };
 var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
@@ -1096,6 +1163,7 @@ var SKY_STOPS = [
   { alt: 42,  top: '#0369a1', mid: '#0ea5e9', horizon: '#e0f2fe', ground: '#2f7d3c', hill: '#3d9950' }
 ];
 function hexRgb(hex) {
+  if (hex.indexOf('rgb') === 0) return hex.match(/\d+/g).slice(0, 3).map(Number);
   var n = parseInt(hex.slice(1), 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
@@ -1134,7 +1202,7 @@ function el(name, attrs, parent) {
 }
 
 /* Στατικά στοιχεία σκηνής (χτίζονται μία φορά, για να μη σπάνε τα animations) */
-var beamLines = [], cellV = [], cellH = [];
+var beamLines = [], cellV = [], cellH = [], cloudEls = [];
 function buildSkyStatic() {
   // Αστέρια
   var seed = 7;
@@ -1184,6 +1252,30 @@ function buildSkyStatic() {
   [0.25, 0.5, 0.75].forEach(function () {
     cellH.push(el('line', { stroke: 'rgba(255,255,255,.38)', 'stroke-width': 1.6 }, cells));
   });
+  // Σύννεφα: σταθερό σύνολο, το καθένα εμφανίζεται/μεγαλώνει όσο ανεβαίνει
+  // η νεφοκάλυψη (threshold = από ποιο ποσοστό αρχίζει να φαίνεται).
+  var cloudSeed = 1234;
+  var crand = function () { cloudSeed = (cloudSeed * 16807) % 2147483647; return cloudSeed / 2147483647; };
+  var cg = $('cloudsG');
+  var thresholds = [0.02, 0.55, 0.18, 0.78, 0.34, 0.66, 0.10, 0.88, 0.44, 0.26, 0.72, 0.50, 0.94, 0.60];
+  thresholds.forEach(function (th, i) {
+    var wrap = el('g', { 'class': 'cloud-wrap', opacity: 0 }, cg);
+    var drift = el('g', { 'class': 'se-cloud' }, wrap);
+    drift.style.animationDuration = (30 + crand() * 30).toFixed(1) + 's';
+    drift.style.animationDelay = (-crand() * 40).toFixed(1) + 's';
+    var parts = [
+      el('ellipse', { cx: 0, cy: 0, rx: 58, ry: 22 }, drift),
+      el('ellipse', { cx: -34, cy: 7, rx: 38, ry: 17 }, drift),
+      el('ellipse', { cx: 36, cy: 7, rx: 42, ry: 18 }, drift),
+      el('ellipse', { cx: 2, cy: -14, rx: 36, ry: 20 }, drift)
+    ];
+    cloudEls.push({
+      wrap: wrap, parts: parts, threshold: th,
+      x: 30 + (i % 5) * 175 + crand() * 90,
+      y: 42 + Math.floor(i / 5) * 72 + crand() * 42,
+      scale: 0.72 + crand() * 0.75
+    });
+  });
 }
 
 var lastTrajKey = '', lastCloudKey = '', lastBuildKey = '', lastTreeKey = '';
@@ -1197,13 +1289,19 @@ function updateSky(ctx) {
   var sunVisible = altDeg > -7;
   var maxApprox = Math.abs(ctx.effectivePVal * ctx.mult * ctx.cloudFactor * ctx.lossFactor);
   var powerRatio = maxApprox > 0 ? clamp(ctx.instantPower / maxApprox, 0, 1) : 0;
+  var cloudFrac = state.cloudPct / 100;
   var beamOpacity = (ctx.isShaded || ctx.altNow <= 0)
     ? 0
-    : clamp(0.14 + powerRatio * 0.72, 0, 0.9) * (1 - state.cloudPct / 145);
+    : clamp(0.14 + powerRatio * 0.72, 0, 0.9) * Math.pow(1 - cloudFrac, 1.15);
 
-  $('skyTop').setAttribute('stop-color', palette.top);
-  $('skyMid').setAttribute('stop-color', palette.mid);
-  $('skyHor').setAttribute('stop-color', palette.horizon);
+  // Ο ουρανός γκριζάρει όσο πυκνώνει η νεφοκάλυψη (πλήρης συννεφιά = μουντός)
+  var greyAmt = Math.pow(cloudFrac, 1.5) * 0.78;
+  var greyTop = mixColor('#1e293b', '#64748b', daylight);
+  var greyMid = mixColor('#334155', '#94a3b8', daylight);
+  var greyHor = mixColor('#475569', '#cbd5e1', daylight);
+  $('skyTop').setAttribute('stop-color', mixColor(palette.top, greyTop, greyAmt));
+  $('skyMid').setAttribute('stop-color', mixColor(palette.mid, greyMid, greyAmt));
+  $('skyHor').setAttribute('stop-color', mixColor(palette.horizon, greyHor, greyAmt));
   $('gndTop').setAttribute('stop-color', palette.hill);
   $('gndBot').setAttribute('stop-color', palette.ground);
   $('hillsPath').setAttribute('fill', palette.hill);
@@ -1242,9 +1340,10 @@ function updateSky(ctx) {
     flush();
     var first = trajPoints[0], last = trajPoints[trajPoints.length - 1];
     var sr = $('sunriseLbl'), ss = $('sunsetLbl');
-    if (first) { sr.setAttribute('x', clamp(first.x, 62, W - 62)); sr.textContent = 'Ανατολή ' + fmtTime(first.h); }
+    var dsLbl = daySunStats(ctx.ob2);
+    if (first && dsLbl.sunrise != null) { sr.setAttribute('x', clamp(first.x, 62, W - 62)); sr.textContent = 'Ανατολή ' + fmtTime(dsLbl.sunrise); }
     else sr.textContent = '';
-    if (last) { ss.setAttribute('x', clamp(last.x, 62, W - 62)); ss.textContent = 'Δύση ' + fmtTime(last.h); }
+    if (last && dsLbl.sunset != null) { ss.setAttribute('x', clamp(last.x, 62, W - 62)); ss.textContent = 'Δύση ' + fmtTime(dsLbl.sunset); }
     else ss.textContent = '';
   }
 
@@ -1253,39 +1352,27 @@ function updateSky(ctx) {
   sunG.style.display = sunVisible ? '' : 'none';
   if (sunVisible) {
     sunG.setAttribute('transform', 'translate(' + sun.x.toFixed(1) + ' ' + sun.y.toFixed(1) + ')');
-    sunG.setAttribute('opacity', clamp(0.35 + daylight, 0, 1).toFixed(3));
+    // Ο ήλιος σβήνει πίσω από τα σύννεφα: σε πλήρη νεφοκάλυψη ίσα που φαίνεται
+    sunG.setAttribute('opacity', (clamp(0.35 + daylight, 0, 1) * (1 - 0.88 * cloudFrac * cloudFrac)).toFixed(3));
     $('sunGlow').setAttribute('r', (86 + daylight * 34).toFixed(1));
     $('sunRays').setAttribute('opacity', (0.22 + beamOpacity * 0.55).toFixed(3));
     $('sunDisc').setAttribute('fill', ctx.isShaded ? '#fca5a5' : 'url(#seSunDisc)');
   }
 
-  // Σύννεφα (μόνο όταν αλλάζει η συννεφιά/φως)
-  var cloudKey = state.cloudPct + '|' + (daylight < 0.45 ? 'd' : 'l');
-  if (cloudKey !== lastCloudKey) {
-    lastCloudKey = cloudKey;
-    var cg = $('cloudsG');
-    cg.innerHTML = '';
-    if (state.cloudPct > 0) {
-      var count = Math.min(9, Math.floor(state.cloudPct / 12) + 1);
-      var seed = 42;
-      var rand = function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-      var fill = mixColor('#334155', '#ffffff', 0.25 + daylight * 0.75);
-      var op = clamp(0.28 + state.cloudPct / 130, 0, 0.94);
-      for (var i = 0; i < count; i++) {
-        var cx = 40 + rand() * 680, cy = 48 + rand() * 175;
-        var sc = 0.75 + rand() * 0.9;
-        var grp = el('g', { 'class': 'se-cloud', opacity: op.toFixed(3),
-          transform: 'translate(' + cx.toFixed(0) + ' ' + cy.toFixed(0) + ') scale(' + sc.toFixed(2) + ')' }, cg);
-        grp.style.animationDuration = (26 + rand() * 28).toFixed(1) + 's';
-        grp.style.animationDelay = (-rand() * 30).toFixed(1) + 's';
-        el('ellipse', { cx: 0, cy: 0, rx: 58, ry: 22, fill: fill }, grp);
-        el('ellipse', { cx: -34, cy: 7, rx: 38, ry: 17, fill: fill }, grp);
-        el('ellipse', { cx: 36, cy: 7, rx: 42, ry: 18, fill: fill }, grp);
-        el('ellipse', { cx: 2, cy: -14, rx: 36, ry: 20, fill: fill }, grp);
-      }
-    }
-  }
-
+  // Σύννεφα: πλήθος, μέγεθος και πυκνότητα ακολουθούν τη νεφοκάλυψη.
+  // 0% καθαρός ουρανός, ~25% λίγα μικρά, ~50% αρκετά, 100% πλήρης κάλυψη.
+  var cloudFill = mixColor(
+    mixColor('#1e293b', '#475569', cloudFrac),
+    mixColor('#ffffff', '#94a3b8', cloudFrac),
+    daylight);
+  cloudEls.forEach(function (c) {
+    var local = clamp((cloudFrac - c.threshold * 0.88) / 0.16, 0, 1);
+    var op = local * (0.38 + 0.58 * cloudFrac);
+    var sc = c.scale * (0.55 + 0.45 * local) * (0.82 + 0.55 * cloudFrac);
+    c.wrap.style.opacity = op.toFixed(3);
+    c.wrap.style.transform = 'translate(' + c.x.toFixed(0) + 'px,' + c.y.toFixed(0) + 'px) scale(' + sc.toFixed(3) + ')';
+    c.parts.forEach(function (part) { part.setAttribute('fill', cloudFill); });
+  });
   // Κτίριο (κύριο εμπόδιο)
   var buildKey = oh.toFixed(2) + '|' + state.shadeMode + '|' + state.obstacleHeightM + '|' + state.obstacleDistanceM + '|' + (daylight < 0.45 ? 'd' : 'l');
   if (buildKey !== lastBuildKey) {
@@ -1503,6 +1590,12 @@ function render() {
   var perpTilt = clamp(Math.atan2(A, B) * RAD, 0, 90);
   $('siTiltPerp').innerHTML = sun.alt > 0 ? fmtNum(perpTilt, 1) + '°' : '—';
   $('siLat').innerHTML = fmtNum(Math.abs(state.lat), 2) + '°' + (state.lat >= 0 ? 'N' : 'S');
+  var ds = daySunStats(ob2);
+  $('siSunrise').textContent = ds.sunrise == null ? '—' : fmtTime(ds.sunrise);
+  $('siSunset').textContent = ds.sunset == null ? '—' : fmtTime(ds.sunset);
+  $('siDayLen').textContent = fmtDuration(ds.dayLen);
+  $('siShadedH').textContent = fmtDuration(ds.shadedH);
+  $('siUnshadedH').textContent = fmtDuration(ds.unshadedH);
 
   /* Monthly */
   var curMonth = new Date(2025, 0, state.day).getMonth();
