@@ -1747,14 +1747,7 @@ function reportHtml() {
     ' kWh &nbsp;|&nbsp; Κέρδος Ημέρας: ' + fmtNum(lastDayData.totalEnergy * state.kwhPrice, 2) + ' €</div>' +
     '<table><thead><tr><th>Ώρα</th><th>Ισχύς (W)</th></tr></thead><tbody>' + rows + '</tbody></table>' +
     '<p class="foot">Solar Expert v1.0 — Ταχμαζίδης Γιώργος, 4/2026 · Απλοποιημένο αστρονομικό μοντέλο (±2° ακρίβεια), ηλιακή ώρα.</p>' +
-    '<script>
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
-  });
-}
-</script>
-</body></html>';
+    '</body></html>';
 }
 function exportPdf() {
   if (!lastDayData) return;
@@ -1906,6 +1899,13 @@ initChrome();
 buildInfoFeatures();
 $('in-altTilt').value = altTilt;
 render();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
 </script>
 </body>
 </html>
