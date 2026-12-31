@@ -92,7 +92,17 @@
   .btn.small{min-height:34px; font-size:12px; padding:5px 11px}
   .btn.icon{width:38px; padding:0; flex:0 0 auto}
   .btn:disabled{opacity:.55; cursor:wait}
-  .geo-msg{font-size:11.5px; color:var(--muted-fg); margin:0}
+  .geo-msg{font-size:11.5px; color:var(--muted-fg); margin:0; line-height:1.5}
+  .btn.gps-btn{width:100%; min-height:52px; font-size:15px; font-weight:800}
+  .loc-or{font-size:11px; color:var(--muted-fg); text-align:center; margin:0}
+  .loc-privacy{font-size:11px; color:hsl(215 20% 52%); line-height:1.55; margin:0}
+  .check-row{display:flex; gap:10px; align-items:flex-start; cursor:pointer;
+    padding:10px 11px; border:1px solid var(--border); border-radius:9px;
+    background:color-mix(in srgb, var(--secondary) 42%, transparent)}
+  .check-row input[type=checkbox]{width:20px; height:20px; flex:0 0 auto; margin:1px 0 0;
+    accent-color:var(--primary); cursor:pointer}
+  .check-row b{font-size:13px; display:block}
+  .check-row small{display:block; font-size:11.5px; color:var(--muted-fg); line-height:1.5; margin-top:2px}
   .geo-msg:empty{display:none}
   .hint{font-size:11px; color:hsl(215 20% 48%); text-align:center; margin:2px 0 0; line-height:1.5}
   .spin{animation:spin 1s linear infinite}
@@ -477,6 +487,9 @@
       <section class="section">
         <h2><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>Τοποθεσία</h2>
         <div class="body">
+          <button type="button" class="btn primary gps-btn" id="gpsBtn">📍 Η θέση μου (GPS)</button>
+          <p class="loc-privacy">Η θέση GPS χρησιμοποιείται μόνο στη συσκευή σου και δεν στέλνεται πουθενά· δουλεύει και χωρίς ίντερνετ. Η αναζήτηση πόλης χρειάζεται ίντερνετ και στέλνει μόνο το όνομα που γράφεις.</p>
+          <p class="loc-or">— ή ψάξε άλλη πόλη (για έλεγχο / σχεδιασμό αλλού) —</p>
           <div class="row">
             <input class="text-input grow" id="cityInput" type="text" placeholder="π.χ. Θεσσαλονίκη, Paris…" autocomplete="off">
             <button class="btn icon primary" id="geoBtn" aria-label="Αναζήτηση πόλης">
@@ -486,8 +499,18 @@
           <p class="geo-msg" id="geoMsg" role="status"></p>
           <div class="ctl">
             <div class="ctl-head"><label for="in-lat">Γεωγρ. Πλάτος (°)</label><output id="out-lat"></output></div>
-            <input type="range" id="in-lat" min="-60" max="65" step="0.1">
+            <input type="range" id="in-lat" min="-60" max="65" step="0.01" data-pm-step="0.1">
           </div>
+          <div class="ctl">
+            <div class="ctl-head"><label for="in-lon">Γεωγρ. Μήκος (°E)</label><output id="out-lon"></output></div>
+            <input type="range" id="in-lon" min="19" max="30" step="0.01" data-pm-step="0.1">
+          </div>
+          <label class="check-row" for="in-dstEnabled">
+            <input type="checkbox" id="in-dstEnabled" checked>
+            <span><b>Θερινή ώρα (αυτόματη)</b>
+            <small>+1 ώρα από την τελευταία Κυριακή Μαρτίου έως την τελευταία Κυριακή Οκτωβρίου. Αν η θερινή ώρα καταργηθεί, ξετίκαρέ το: θα ισχύει πάντα η χειμερινή ώρα.</small></span>
+          </label>
+          <p class="geo-msg" id="tzStatus" role="status"></p>
         </div>
       </section>
       <section class="section">
@@ -600,10 +623,10 @@
         <h2><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>Ώρα Προβολής</h2>
         <div class="body">
           <div class="ctl">
-            <div class="ctl-head"><label for="in-hourSim">Ώρα</label><output id="out-hourSim"></output></div>
-            <input type="range" id="in-hourSim" min="5" max="21" step="0.25">
+            <div class="ctl-head"><label for="in-hourSim">Ώρα (Ελλάδας)</label><output id="out-hourSim"></output></div>
+            <input type="range" id="in-hourSim" min="4" max="22" step="0.25">
           </div>
-          <p class="hint">Πάτα «Κίνηση ημέρας» στη σκηνή για να δεις τον ήλιο να ανατέλλει και να δύει. Πέρνα πάνω από την τροχιά για ώρα &amp; ισχύ.</p>
+          <p class="hint">Όλες οι ώρες είναι ώρα ρολογιού (Ελλάδας). Πάτα «Κίνηση ημέρας» στη σκηνή για να δεις τον ήλιο να ανατέλλει και να δύει. Πέρνα πάνω από την τροχιά για ώρα &amp; ισχύ.</p>
         </div>
       </section>
     </div>
@@ -794,7 +817,7 @@
             <div class="info-item"><div class="k">Συντ. συννεφιάς</div><div class="v" id="siCloud">–</div></div>
             <div class="info-item"><div class="k">Πλάτος</div><div class="v" id="siLat">–</div></div>
           </div>
-          <div class="day-stats" title="Ώρες σε ηλιακή ώρα — το ηλιακό μεσημέρι είναι 12:00">
+          <div class="day-stats" title="Ανατολή/δύση σε ώρα Ελλάδας, για το γεωγραφικό μήκος που έχεις βάλει">
             <div class="day-stat"><div class="k">Ανατολή</div><div class="v" id="siSunrise">–</div></div>
             <div class="day-stat"><div class="k">Δύση</div><div class="v" id="siSunset">–</div></div>
             <div class="day-stat"><div class="k">Διάρκεια ημέρας</div><div class="v" id="siDayLen">–</div></div>
@@ -868,9 +891,11 @@
     </div>
     <p><b>Πώς δουλεύει το μοντέλο:</b> η θέση του ήλιου υπολογίζεται από την ημέρα του έτους, την ώρα και το γεωγραφικό πλάτος. Η ισχύς εξαρτάται από τη γωνία πρόσπτωσης στο πάνελ, το ύψος του ήλιου, τις απώλειες συστήματος και τη συννεφιά (μέχρι −85% σε πλήρη συννεφιά). Η μηνιαία/ετήσια ενέργεια βγαίνει από μία αντιπροσωπευτική ημέρα κάθε μήνα.</p>
     <p><b>Σκίαση σε μέτρα:</b> βάλε ύψος πάνελ, ύψος εμποδίου και απόσταση· η γωνία σκίασης υπολογίζεται ως atan((ύψος εμποδίου − ύψος πάνελ) / απόσταση). Το ύψος εγκατάστασης μόνο του σχεδόν δεν αλλάζει τη γεωμετρία του ήλιου — μετράει επειδή μικραίνει τη γωνία που «πιάνει» το απέναντι κτίριο. Υπάρχει και τρόπος εισαγωγής κατευθείαν με γωνία.</p>
+    <p><b>Τοποθεσία &amp; ιδιωτικότητα:</b> το κουμπί «Η θέση μου (GPS)» στις Ρυθμίσεις ζητά άδεια τοποθεσίας μόνο όταν το πατήσεις — ποτέ αυτόματα. Οι συντεταγμένες χρησιμοποιούνται μόνο στη συσκευή σου για τους υπολογισμούς και δεν στέλνονται πουθενά· το GPS δουλεύει και χωρίς ίντερνετ. Αντίθετα, η αναζήτηση πόλης χρειάζεται ίντερνετ και στέλνει μόνο το όνομα που γράφεις στην υπηρεσία Nominatim (OpenStreetMap) για να βρει πλάτος και μήκος. Η αναζήτηση πόλης και τα slider μένουν για έλεγχο ή σχεδιασμό σε άλλο μέρος. Αν η θέση είναι εκτός Ελλάδας, οι υπολογισμοί γίνονται κανονικά για εκεί, αλλά οι ώρες ρολογιού παραμένουν ώρα Ελλάδας.</p>
     <p><b>Κόστος &amp; τιμές:</b> το κόστος συστήματος και η τιμή kWh είναι δικές σου εισαγωγές. Η προεπιλογή (10 πάνελ × 400W, 6.000 €) είναι μόνο ενδεικτικό παράδειγμα.</p>
-    <p><b>Όρια:</b> η ώρα είναι ηλιακή ώρα (μεσημέρι = 12:00), χωρίς διόρθωση για γεωγραφικό μήκος, ζώνη ώρας ή εξίσωση χρόνου, οπότε ανατολή/δύση διαφέρουν από το ρολόι. Δεν λαμβάνονται υπόψη θερμοκρασία κυψελών, διάχυτη ακτινοβολία, ρύπανση ή πραγματικά μετεωρολογικά δεδομένα. Οι τιμές είναι ενδεικτικές για σύγκριση σεναρίων — όχι εγγύηση παραγωγής.</p>
-    <p style="font-size:11.5px;color:var(--muted-fg);text-align:center">Οι υπολογισμοί βασίζονται σε απλοποιημένο αστρονομικό μοντέλο (±2° ακρίβεια).</p>
+    <p><b>Ώρες:</b> όλες οι ώρες είναι πραγματικές, ώρα Ελλάδας (EET, UTC+2), υπολογισμένες από το γεωγραφικό μήκος της τοποθεσίας και την εξίσωση χρόνου — γι' αυτό το ηλιακό μεσημέρι στη Θεσσαλονίκη είναι περίπου 13:30 το καλοκαίρι και 12:26 τον χειμώνα, όχι 12:00. Η ανατολή/δύση υπολογίζεται με τον ήλιο στις −0,833° (διάθλαση + ηλιακός δίσκος), όπως στα ημερολόγια. Με το τικ «Θερινή ώρα (αυτόματη)» στις Ρυθμίσεις προστίθεται +1 ώρα από την τελευταία Κυριακή Μαρτίου έως την τελευταία Κυριακή Οκτωβρίου· αν η θερινή ώρα καταργηθεί, ξετίκαρέ το και θα ισχύει πάντα η χειμερινή ώρα.</p>
+    <p><b>Όρια:</b> δεν λαμβάνονται υπόψη θερμοκρασία κυψελών, διάχυτη ακτινοβολία, ρύπανση ή πραγματικά μετεωρολογικά δεδομένα. Οι τιμές είναι ενδεικτικές για σύγκριση σεναρίων — όχι εγγύηση παραγωγής.</p>
+    <p style="font-size:11.5px;color:var(--muted-fg);text-align:center">Οι υπολογισμοί βασίζονται σε απλοποιημένο αστρονομικό μοντέλο (Spencer): οι ώρες βγαίνουν με ακρίβεια λίγων λεπτών.</p>
   </div>
   <div class="dlg-foot"><button class="btn primary" id="infoClose">Κλείσιμο</button></div>
 </dialog>
@@ -913,12 +938,28 @@
 
 <script>
 'use strict';
-/* ================= SunMath (ακριβώς όπως το SunMath.js) ================= */
+/* ================= SunMath =================
+   Απόκλιση ήλιου & εξίσωση χρόνου: σειρά Fourier του Spencer (NOAA),
+   πιο ακριβής από τον απλό ημιτονοειδή τύπο. Οι ώρες που δίνει το
+   getSun είναι ΗΛΙΑΚΕΣ· η μετατροπή σε ώρα ρολογιού γίνεται παρακάτω. */
 var DEG = Math.PI / 180;
 var RAD = 180 / Math.PI;
 
+function declinationDeg(day) {
+  var b = DEG * (360 / 365) * (day - 1);
+  return (0.006918 - 0.399912 * Math.cos(b) + 0.070257 * Math.sin(b)
+    - 0.006758 * Math.cos(2 * b) + 0.000907 * Math.sin(2 * b)
+    - 0.002697 * Math.cos(3 * b) + 0.00148 * Math.sin(3 * b)) * RAD;
+}
+/* Εξίσωση χρόνου (λεπτά): φαινόμενη ηλιακή ώρα − μέση ηλιακή ώρα */
+function equationOfTimeMin(day) {
+  var b = DEG * (360 / 365) * (day - 1);
+  return 229.2 * (0.000075 + 0.001868 * Math.cos(b) - 0.032077 * Math.sin(b)
+    - 0.014615 * Math.cos(2 * b) - 0.04089 * Math.sin(2 * b));
+}
+
 function getSun(day, hour, latDeg) {
-  var dec = 23.45 * Math.sin(DEG * (360 / 365) * (day - 81));
+  var dec = declinationDeg(day);
   var ha = (hour - 12) * 15;
   var L = latDeg * DEG;
   var dR = dec * DEG;
@@ -962,7 +1003,7 @@ function panelPower(alt, az, obstacleH, nVec, pVal, mult, cloudFactor, latDeg, l
   var cosTheta = Math.max(0, Math.min(1, sVec[0] * nVec[0] + sVec[1] * nVec[1] + sVec[2] * nVec[2]));
   // Βαθμονόμηση: η ακτινοβολία πέφτει όταν ο ήλιος είναι χαμηλά.
   // Αντί για σταθερό συντελεστή, sin(ύψος)^0,65 × 0,92 — έτσι ένα πάνελ
-  // 400W στη Θεσσαλονίκη βγάζει ~289W μέγιστο τον Ιούνιο, ~571 kWh/έτος.
+  // 400W στη Θεσσαλονίκη βγάζει ~289W μέγιστο τον Ιούνιο, ~575 kWh/έτος.
   var irradiance = Math.pow(Math.max(0, Math.sin(alt)), 0.65) * 0.92;
   return pVal * cosTheta * irradiance * mult * cloudFactor * lossFactor;
 }
@@ -976,9 +1017,11 @@ function computeDayData(day, lat, obstacleH, panelTilt, panelAz, pVal, mode, clo
   var cloudFactor = 1.0 - (cloudPct / 100) * 0.85;
   var nVec = getPanelNormal(panelTilt, panelAz);
   var hours = [], powers = [], totalEnergy = 0;
-  for (var h = 5; h < 21; h += 0.25) {
+  // Παράθυρο 04:00–22:00 ώρα Ελλάδας (καλύπτει όλη τη θερινή ημέρα)·
+  // κάθε ώρα ρολογιού μετατρέπεται σε ηλιακή για τη θέση του ήλιου.
+  for (var h = 4; h < 22; h += 0.25) {
     hours.push(h);
-    var s = getSun(day, h, lat);
+    var s = getSun(day, clockToSolar(day, h), lat);
     var pw = panelPower(s.alt, s.az, obstacleH, nVec, pVal, mult, cloudFactor, lat, lossFactor, obstacle2 || null);
     powers.push(pw);
     totalEnergy += pw * 0.25 / 1000;
@@ -993,7 +1036,7 @@ function computeTrajectory(day, lat, obstacleH, obstacle2) {
     if (s.alt > 0) {
       var altDeg = s.alt * RAD;
       var azDeg = s.az * RAD;
-      points.push({ h: h, altDeg: altDeg, azDeg: azDeg, shaded: isShaded(altDeg, azDeg, lat, obstacleH, obstacle2 || null) });
+      points.push({ h: solarToClock(day, h), hSolar: h, altDeg: altDeg, azDeg: azDeg, shaded: isShaded(altDeg, azDeg, lat, obstacleH, obstacle2 || null) });
     }
   }
   return points;
@@ -1036,12 +1079,35 @@ function findOptimalTilt(lat, obstacleH, panelAz, pVal, mode, cloudPct, lossFact
 
 /* ================= State ================= */
 var state = {
-  lat: 40.6, obstacleH: 0, mode: 'pv', pVal: 400, kwhPrice: 0.20,
-  day: 172, panelTilt: 35, panelAz: 180, cloudPct: 0, hourSim: 12,
+  lat: 40.64, lon: 22.94, dstEnabled: true,
+  obstacleH: 0, mode: 'pv', pVal: 400, kwhPrice: 0.20,
+  day: 172, panelTilt: 35, panelAz: 180, cloudPct: 0, hourSim: 13.5,
   systemCost: 6000, panelCount: 10, lossPct: 15,
   obstacle2H: 0, obstacle2Az: 90, obstacle2Width: 25,
   shadeMode: 'metres', panelHeightM: 7, obstacleHeightM: 7, obstacleDistanceM: 20
 };
+
+/* ================= Ώρα ρολογιού (Ελλάδα, EET UTC+2, μεσημβρινός 30°E) =================
+   ώρα ρολογιού = ηλιακή ώρα + (30 − μήκος)·4 λεπτά − εξίσωση χρόνου
+                  + 60 λεπτά αν ισχύει θερινή ώρα.
+   Το τικ «Θερινή ώρα» υπάρχει επειδή η αλλαγή ώρας μπορεί να καταργηθεί:
+   ξετικαρισμένο = πάντα χειμερινή ώρα. */
+function lastSundayDayOfYear(monthIndex) {
+  var d = new Date(2025, monthIndex + 1, 0);
+  d.setDate(d.getDate() - d.getDay());
+  return Math.round((d - new Date(2025, 0, 0)) / 86400000);
+}
+var DST_START_DAY = lastSundayDayOfYear(2);   // τελευταία Κυριακή Μαρτίου
+var DST_END_DAY = lastSundayDayOfYear(9);     // τελευταία Κυριακή Οκτωβρίου
+function isDST(day) {
+  return !!state.dstEnabled && day >= DST_START_DAY && day < DST_END_DAY;
+}
+function clockOffsetMin(day) {
+  return (30 - state.lon) * 4 - equationOfTimeMin(day) + (isDST(day) ? 60 : 0);
+}
+function solarToClock(day, solarHour) { return solarHour + clockOffsetMin(day) / 60; }
+function clockToSolar(day, clockHour) { return clockHour - clockOffsetMin(day) / 60; }
+function timeModeText(day) { return isDST(day) ? 'θερινή' : 'χειμερινή'; }
 
 /* Γωνία σκίασης κύριου εμποδίου: από μέτρα ή κατευθείαν γωνία */
 function shadeAngleDeg() {
@@ -1052,7 +1118,7 @@ function shadeAngleDeg() {
 }
 function effObstacleH() { return shadeAngleDeg(); }
 
-/* Περίοδος που ο ήλιος κρύβεται το μεσημέρι (12:00 ηλιακή ώρα) */
+/* Περίοδος που ο ήλιος κρύβεται το ηλιακό μεσημέρι */
 function noonShadeText(angle) {
   if (angle <= 0) return '';
   var shaded = [];
@@ -1061,10 +1127,10 @@ function noonShadeText(angle) {
     if (sun.alt > 0 && isShaded(sun.alt * RAD, sun.az * RAD, state.lat, angle, null)) shaded.push(d);
   }
   if (!shaded.length) {
-    return 'Το μεσημέρι ο ήλιος περνά <b>πάνω</b> από το εμπόδιο όλο τον χρόνο.';
+    return 'Το ηλιακό μεσημέρι ο ήλιος περνά <b>πάνω</b> από το εμπόδιο όλο τον χρόνο.';
   }
   if (shaded.length >= 360) {
-    return 'Το μεσημέρι ο ήλιος είναι <b>κρυμμένος σχεδόν όλο τον χρόνο</b> πίσω από το εμπόδιο.';
+    return 'Το ηλιακό μεσημέρι ο ήλιος είναι <b>κρυμμένος σχεδόν όλο τον χρόνο</b> πίσω από το εμπόδιο.';
   }
   var fmtDay = function (d) {
     var dt = new Date(2025, 0, d);
@@ -1080,7 +1146,7 @@ function noonShadeText(angle) {
   } else {
     start = shaded[0]; end = shaded[shaded.length - 1];
   }
-  return 'Με γωνία σκίασης ' + fmtNum(angle, 1) + '°, το μεσημέρι ο ήλιος κρύβεται πίσω από το εμπόδιο περίπου <b>' +
+  return 'Με γωνία σκίασης ' + fmtNum(angle, 1) + '°, το ηλιακό μεσημέρι ο ήλιος κρύβεται πίσω από το εμπόδιο περίπου <b>' +
     fmtDay(start) + ' – ' + fmtDay(end) + '</b> (' + shaded.length + ' ημέρες).';
 }
 var altTilt = 20;
@@ -1094,31 +1160,36 @@ function obstacle2() {
 }
 
 /* Ανατολή/δύση/διάρκεια ημέρας & ώρες σκίασης για την επιλεγμένη ημέρα.
-   Ίδιο μοντέλο με τη σκηνή: ηλιακή ώρα, μεσημέρι = 12:00. */
+   Ανατολή/δύση με ήλιο στις −0,833° (διάθλαση + ηλιακός δίσκος), όπως στα
+   ημερολόγια, και επιστροφή σε ώρα Ελλάδας. */
 function daySunStats(ob2) {
-  var dec = 23.45 * Math.sin(DEG * (360 / 365) * (state.day - 81));
-  var cosHa = -Math.tan(state.lat * DEG) * Math.tan(dec * DEG);
-  var sunrise, sunset, dayLen;
-  if (cosHa <= -1) { sunrise = null; sunset = null; dayLen = 24; }
-  else if (cosHa >= 1) { sunrise = null; sunset = null; dayLen = 0; }
+  var dec = declinationDeg(state.day);
+  var cosHa = (Math.sin(-0.833 * DEG) - Math.sin(state.lat * DEG) * Math.sin(dec * DEG)) /
+    (Math.cos(state.lat * DEG) * Math.cos(dec * DEG));
+  var sunriseSolar, sunsetSolar, dayLen;
+  if (cosHa <= -1) { sunriseSolar = null; sunsetSolar = null; dayLen = 24; }
+  else if (cosHa >= 1) { sunriseSolar = null; sunsetSolar = null; dayLen = 0; }
   else {
     var halfDay = Math.acos(cosHa) * RAD / 15;
-    sunrise = 12 - halfDay; sunset = 12 + halfDay; dayLen = 2 * halfDay;
+    sunriseSolar = 12 - halfDay; sunsetSolar = 12 + halfDay; dayLen = 2 * halfDay;
   }
   var shadedH = 0;
   if (dayLen > 0) {
     var oh = effObstacleH();
-    var start = sunrise == null ? 0 : sunrise;
+    var start = sunriseSolar == null ? 0 : sunriseSolar;
     var step = 1 / 60, steps = Math.round(dayLen / step);
     for (var i = 0; i < steps; i++) {
       var h = start + (i + 0.5) * step;
-      var s = getSun(state.day, h, state.lat);
-      if (s.alt > 0 && isShaded(s.alt * RAD, s.az * RAD, state.lat, oh, ob2)) shadedH += step;
+      var sun = getSun(state.day, h, state.lat);
+      if (sun.alt > -0.833 * DEG && isShaded(sun.alt * RAD, sun.az * RAD, state.lat, oh, ob2)) shadedH += step;
     }
     shadedH = Math.min(shadedH, dayLen);
   }
-  return { sunrise: sunrise, sunset: sunset, dayLen: dayLen,
-    shadedH: shadedH, unshadedH: Math.max(0, dayLen - shadedH) };
+  return {
+    sunrise: sunriseSolar == null ? null : solarToClock(state.day, sunriseSolar),
+    sunset: sunsetSolar == null ? null : solarToClock(state.day, sunsetSolar),
+    dayLen: dayLen, shadedH: shadedH, unshadedH: Math.max(0, dayLen - shadedH)
+  };
 }
 function fmtDuration(hours) {
   var totalMin = Math.round(hours * 60);
@@ -1138,6 +1209,15 @@ function fmtTime(hour) {
 }
 function fmtNum(v, dec) {
   return v.toLocaleString('el-GR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+}
+/* Συντεταγμένη: 2 δεκαδικά συνήθως, έως 4 όταν έρχεται από GPS */
+function fmtCoord(v) {
+  return Math.abs(v).toLocaleString('el-GR', { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+}
+function fmtLat(v) { return fmtCoord(v) + '°' + (v >= 0 ? 'N' : 'S'); }
+function fmtLon(v) { return fmtCoord(v) + '°' + (v >= 0 ? 'E' : 'W'); }
+function outsideGreece() {
+  return state.lat < 34 || state.lat > 42.5 || state.lon < 19 || state.lon > 30;
 }
 function fmtPower(w) {
   if (Math.abs(w) >= 1000) return fmtNum(w / 1000, 2) + ' <small>kW</small>';
@@ -1312,14 +1392,14 @@ function updateSky(ctx) {
 
   // Τροχιά (μόνο όταν αλλάζει ημέρα/πλάτος/εμπόδια/παραγωγή)
   var oh = effObstacleH();
-  var trajKey = [state.day, state.lat, oh.toFixed(2), state.obstacle2H, state.obstacle2Az,
+  var trajKey = [state.day, state.lat, state.lon, state.dstEnabled, oh.toFixed(2), state.obstacle2H, state.obstacle2Az,
     state.obstacle2Width, state.panelTilt, state.panelAz, ctx.effectivePVal, state.mode,
     state.cloudPct, state.lossPct].join('|');
   if (trajKey !== lastTrajKey) {
     lastTrajKey = trajKey;
     var traj = computeTrajectory(state.day, state.lat, oh, ctx.ob2);
     trajPoints = traj.map(function (p) {
-      var s = getSun(state.day, p.h, state.lat);
+      var s = getSun(state.day, p.hSolar, state.lat);
       var pw = panelPower(s.alt, s.az, oh, ctx.nVec, ctx.effectivePVal,
         ctx.mult, ctx.cloudFactor, state.lat, ctx.lossFactor, ctx.ob2);
       var pt = sunToXY(p.altDeg, p.azDeg);
@@ -1475,11 +1555,11 @@ function updateSky(ctx) {
 
   $('shadedBadge').style.display = ctx.isShaded ? '' : 'none';
 
-  var pct = clamp((state.hourSim - 5) / 16, 0, 1);
+  var pct = clamp((state.hourSim - 4) / 18, 0, 1);
   var prog = $('dayProgress');
   prog.setAttribute('width', ((W - 80) * pct).toFixed(1));
   prog.setAttribute('fill', ctx.isShaded ? '#fb923c' : '#facc15');
-  $('skyTime').textContent = fmtTime(state.hourSim) + ' · ' + Math.round(pct * 100) + '% ημέρας' +
+  $('skyTime').textContent = fmtTime(state.hourSim) + ' (' + timeModeText(state.day) + ') · ' + Math.round(pct * 100) + '% ημέρας' +
     (ctx.altNow > 0 ? ' · Ύψος ήλιου ' + fmtNum(altDeg, 1) + '°' : ' · Κάτω από τον ορίζοντα');
   $('skySvg').setAttribute('aria-label', 'Ηλιακή τροχιά, ώρα ' + fmtTime(state.hourSim));
 }
@@ -1522,7 +1602,7 @@ function render() {
     state.panelAz, effectivePVal, state.mode, state.cloudPct, lossFactor, ob2);
   var altAnnual = altMonthly.reduce(function (s, m) { return s + m.energy; }, 0);
 
-  var sun = getSun(state.day, state.hourSim, state.lat);
+  var sun = getSun(state.day, clockToSolar(state.day, state.hourSim), state.lat);
   var altDeg = sun.alt * RAD, azDeg = sun.az * RAD;
   var shaded = sun.alt > 0 && isShaded(altDeg, azDeg, state.lat, oh, ob2);
   var instant = panelPower(sun.alt, sun.az, oh, day.nVec, effectivePVal,
@@ -1538,8 +1618,7 @@ function render() {
 
   /* Metrics */
   $('mPower').innerHTML = fmtPower(instant);
-  $('mPowerSub').textContent = 'στις ' + fmtTime(state.hourSim) + ' · ' +
-    (state.mode === 'pv' ? 'φωτοβολταϊκό' : 'συλλέκτης');
+  $('mPowerSub').textContent = 'στις ' + fmtTime(state.hourSim) + ' · ' + timeModeText(state.day) + ' ώρα';
   $('mEnergy').innerHTML = fmtNum(day.totalEnergy, 2) + ' <small>kWh</small>';
   $('mEnergySub').textContent = dateFromDay(state.day);
   $('mValue').innerHTML = fmtNum(day.totalEnergy * state.kwhPrice, 2) + ' <small>€</small>';
@@ -1577,7 +1656,7 @@ function render() {
   renderPowerChart(day, instant);
 
   /* Sun info */
-  $('sunInfoSub').textContent = 'Στις ' + fmtTime(state.hourSim) + ' · ' + dateFromDay(state.day);
+  $('sunInfoSub').textContent = 'Στις ' + fmtTime(state.hourSim) + ' ώρα Ελλάδας (' + timeModeText(state.day) + ') · ' + dateFromDay(state.day);
   $('siAlt').innerHTML = fmtNum(altDeg, 1) + '°' + (sun.alt <= 0 ? ' <small>κάτω από ορίζοντα</small>' : '');
   $('siAz').innerHTML = fmtNum(((azDeg % 360) + 360) % 360, 1) + '° <small>' + compass(azDeg) + '</small>';
   $('siEff').innerHTML = fmtNum(effNow * 100, 0) + ' <small>%</small>';
@@ -1681,15 +1760,15 @@ function renderPowerChart(day, instant) {
   var cw = 560, ch = clamp(Math.round(cw * ratio), 150, 360), padL = 44, padR = 14, padT = 22, padB = 30;
   var iw = cw - padL - padR, ih = ch - padT - padB;
   var maxP = Math.max.apply(null, day.powers.concat([1]));
-  var x = function (h) { return padL + ((h - 5) / 16) * iw; };
+  var x = function (h) { return padL + ((h - 4) / 18) * iw; };
   var y = function (p) { return padT + ih - (p / maxP) * ih; };
   var line = '', area = '';
   day.hours.forEach(function (h, i) {
     var px = x(h).toFixed(1), py = y(day.powers[i]).toFixed(1);
     line += (i === 0 ? 'M' : 'L') + px + ' ' + py + ' ';
   });
-  area = line + 'L' + x(21).toFixed(1) + ' ' + y(0).toFixed(1) +
-    ' L' + x(5).toFixed(1) + ' ' + y(0).toFixed(1) + ' Z';
+  area = line + 'L' + x(22).toFixed(1) + ' ' + y(0).toFixed(1) +
+    ' L' + x(4).toFixed(1) + ' ' + y(0).toFixed(1) + ' Z';
   var grid = '';
   [0.25, 0.5, 0.75, 1].forEach(function (f) {
     var gy = y(maxP * f);
@@ -1700,7 +1779,7 @@ function renderPowerChart(day, instant) {
       fmtNum(maxP * f, 0) + '</text>';
   });
   var xlabels = '';
-  [5, 9, 13, 17, 21].forEach(function (h) {
+  [4, 7, 10, 13, 16, 19, 22].forEach(function (h) {
     xlabels += '<text x="' + x(h).toFixed(1) + '" y="' + (ch - 8) +
       '" fill="hsl(215 20% 55%)" font-size="10.5" text-anchor="middle" font-family="JetBrains Mono">' +
       fmtTime(h) + '</text>';
@@ -1711,7 +1790,7 @@ function renderPowerChart(day, instant) {
       '" r="7" fill="transparent"><title>' + fmtTime(h) + ' — Ισχύς: ' +
       fmtNum(day.powers[i], 1) + ' W</title></circle>';
   });
-  var cx = x(clamp(state.hourSim, 5, 21)), cy = y(instant);
+  var cx = x(clamp(state.hourSim, 4, 22)), cy = y(instant);
   var labelAnchor = cx > cw - 110 ? 'end' : 'start';
   var labelX = cx > cw - 110 ? cx - 9 : cx + 9;
   $('powerChart').innerHTML =
@@ -1736,7 +1815,8 @@ function renderPowerChart(day, instant) {
 
 /* ================= Controls ================= */
 var SLIDERS = [
-  ['lat', function (v) { return fmtNum(v, 1) + '°'; }],
+  ['lat', function (v) { return fmtLat(v); }],
+  ['lon', function (v) { return fmtLon(v); }],
   ['obstacleH', function (v) { return v + '°'; }],
   ['panelHeightM', function (v) { return fmtNum(v, 1) + ' μ'; }],
   ['obstacleHeightM', function (v) { return fmtNum(v, 1) + ' μ'; }],
@@ -1753,10 +1833,30 @@ var SLIDERS = [
   ['hourSim', function (v) { return fmtTime(v); }]
 ];
 
+/* Τα slider πλάτους/μήκους έχουν εύρος Ελλάδας για ακρίβεια στο χέρι, αλλά
+   αν το GPS ή μια πόλη δώσει συντεταγμένες εκτός εύρους, το εύρος ανοίγει
+   γύρω από την πραγματική τιμή — ποτέ σιωπηλό κόψιμο στα όρια. */
+var COORD_RANGES = {
+  lat: { defMin: -60, defMax: 65, physMin: -90, physMax: 90 },
+  lon: { defMin: 19, defMax: 30, physMin: -180, physMax: 180 }
+};
+function fitCoordSlider(key) {
+  var r = COORD_RANGES[key];
+  if (!r) return;
+  var input = $('in-' + key), v = state[key];
+  if (v >= r.defMin && v <= r.defMax) {
+    if (document.activeElement !== input) { input.min = r.defMin; input.max = r.defMax; }
+  } else {
+    input.min = Math.max(r.physMin, Math.floor(v - 10));
+    input.max = Math.min(r.physMax, Math.ceil(v + 10));
+  }
+}
+
 function syncOutputs() {
   SLIDERS.forEach(function (pair) {
     var key = pair[0];
     var input = $('in-' + key);
+    fitCoordSlider(key);
     if (document.activeElement !== input) input.value = state[key];
     $('out-' + key).textContent = pair[1](state[key]);
   });
@@ -1774,6 +1874,11 @@ function syncOutputs() {
       : 'Το εμπόδιο δεν ξεπερνά το ύψος του πάνελ → γωνία σκίασης <b>0°</b> (χωρίς σκίαση).';
   }
   $('shadeNoon').innerHTML = noonShadeText(ang);
+  $('in-dstEnabled').checked = !!state.dstEnabled;
+  $('tzStatus').textContent = 'Επιλεγμένη ημέρα: ώρα Ελλάδας (' + timeModeText(state.day) +
+    ') · ηλιακό μεσημέρι ' + fmtTime(solarToClock(state.day, 12)) +
+    (state.dstEnabled ? '' : ' · θερινή ώρα απενεργοποιημένη') +
+    (outsideGreece() ? ' · Η θέση είναι εκτός Ελλάδας, αλλά οι ώρες υπολογίζονται ακόμη σε ώρα Ελλάδας.' : '');
   $('pValLabel').textContent = state.mode === 'pv' ? 'Ισχύς (W)' : 'τ.μ. συλλέκτη';
   if (document.activeElement !== $('in-pVal')) $('in-pVal').value = state.pVal;
   if (document.activeElement !== $('in-panelCount')) $('in-panelCount').value = state.panelCount;
@@ -1797,7 +1902,7 @@ function wrapSliders() {
       b.textContent = sign < 0 ? '−' : '+';
       b.setAttribute('aria-label', label);
       b.addEventListener('click', function () {
-        var step = parseFloat(input.step) || 1;
+        var step = parseFloat(input.getAttribute('data-pm-step')) || parseFloat(input.step) || 1;
         var min = parseFloat(input.min), max = parseFloat(input.max);
         var next = Math.round((parseFloat(input.value) + sign * step) * 1e6) / 1e6;
         if (!isNaN(min)) next = Math.max(min, next);
@@ -1815,6 +1920,10 @@ function wrapSliders() {
 
 function initControls() {
   wrapSliders();
+  $('in-dstEnabled').addEventListener('change', function (e) {
+    state.dstEnabled = e.target.checked;
+    render();
+  });
   $('shadeModeMetres').addEventListener('click', function () { state.shadeMode = 'metres'; render(); });
   $('shadeModeAngle').addEventListener('click', function () { state.shadeMode = 'angle'; render(); });
   $('shadePresetBtn').addEventListener('click', function () {
@@ -1872,7 +1981,47 @@ function initControls() {
     render();
   });
 
-  /* Geocode πόλης (Nominatim) */
+  /* GPS: ζητείται μόνο με πάτημα του χρήστη, ποτέ αυτόματα στο άνοιγμα.
+     Οι συντεταγμένες μένουν στη συσκευή — δεν στέλνονται πουθενά. */
+  var gpsBtn = $('gpsBtn');
+  var gpsLabel = gpsBtn.innerHTML;
+  gpsBtn.addEventListener('click', function () {
+    var msg = $('geoMsg');
+    if (!navigator.geolocation) {
+      msg.textContent = 'Η συσκευή ή το πρόγραμμα περιήγησης δεν υποστηρίζει GPS. Μπορείς να ψάξεις πόλη ή να βάλεις συντεταγμένες χειροκίνητα.';
+      return;
+    }
+    gpsBtn.disabled = true;
+    gpsBtn.textContent = 'Εντοπισμός…';
+    msg.textContent = 'Αναμονή για θέση GPS…';
+    var done = function () {
+      gpsBtn.disabled = false;
+      gpsBtn.innerHTML = gpsLabel;
+    };
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      var c = pos.coords;
+      state.lat = Math.round(c.latitude * 10000) / 10000;
+      state.lon = Math.round(c.longitude * 10000) / 10000;
+      var acc = (c.accuracy != null && isFinite(c.accuracy))
+        ? ' (±' + fmtNum(Math.round(c.accuracy), 0) + ' μ.)' : '';
+      msg.textContent = 'Θέση από GPS: ' + fmtNum(Math.abs(state.lat), 4) + '°' + (state.lat >= 0 ? 'N' : 'S') +
+        ' ' + fmtNum(Math.abs(state.lon), 4) + '°' + (state.lon >= 0 ? 'E' : 'W') + acc +
+        (outsideGreece() ? ' — εκτός Ελλάδας: οι ώρες υπολογίζονται ακόμη σε ώρα Ελλάδας.' : '');
+      done();
+      render();
+    }, function (err) {
+      if (err && err.code === 1) {
+        msg.textContent = 'Δεν δόθηκε άδεια τοποθεσίας. Μπορείς να ψάξεις πόλη ή να βάλεις συντεταγμένες χειροκίνητα.';
+      } else if (err && err.code === 3) {
+        msg.textContent = 'Ο εντοπισμός άργησε πολύ. Δοκίμασε ξανά (ιδανικά σε ανοιχτό χώρο), ή ψάξε πόλη / βάλε συντεταγμένες χειροκίνητα.';
+      } else {
+        msg.textContent = 'Δεν βρέθηκε θέση GPS αυτή τη στιγμή. Δοκίμασε σε ανοιχτό χώρο, ή ψάξε πόλη / βάλε συντεταγμένες χειροκίνητα.';
+      }
+      done();
+    }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
+  });
+
+  /* Geocode πόλης (Nominatim) — εφεδρεία για έλεγχο / σχεδιασμό αλλού */
   var geoBtn = $('geoBtn');
   function geocode() {
     var q = $('cityInput').value.trim();
@@ -1886,9 +2035,12 @@ function initControls() {
       .then(function (results) {
         if (results && results.length > 0) {
           var foundLat = parseFloat(results[0].lat);
+          var foundLon = parseFloat(results[0].lon);
           var foundName = results[0].display_name.split(',')[0];
           state.lat = Math.round(foundLat * 1000) / 1000;
-          msg.textContent = foundName + ' → ' + fmtNum(foundLat, 3) + '°' + (foundLat >= 0 ? 'N' : 'S');
+          state.lon = Math.round(foundLon * 1000) / 1000;
+          msg.textContent = foundName + ' → ' + fmtLat(state.lat) + ', ' + fmtLon(state.lon) +
+            (outsideGreece() ? ' — εκτός Ελλάδας: οι ώρες υπολογίζονται ακόμη σε ώρα Ελλάδας.' : '');
           render();
         } else {
           msg.textContent = 'Δεν βρέθηκε. Δοκίμασε άλλο όνομα.';
@@ -1917,10 +2069,20 @@ function setPlaying(on) {
     ? '<path d="M7 4.5h3.6v15H7Z"/><path d="M13.4 4.5H17v15h-3.6Z"/>'
     : '<path d="M6 4.5v15l13-7.5Z"/>';
   if (on) {
-    if (state.hourSim >= 21) state.hourSim = 5;
+    var daylight = function () {
+      var ds = daySunStats(obstacle2());
+      return {
+        start: ds.sunrise == null ? 4 : clamp(ds.sunrise, 4, 22),
+        end: ds.sunset == null ? 22 : clamp(ds.sunset, 4, 22)
+      };
+    };
+    var span = daylight();
+    if (state.hourSim < span.start || state.hourSim >= span.end) state.hourSim = span.start;
+    render();
     playTimer = window.setInterval(function () {
+      var sp = daylight();
       var next = state.hourSim + 0.07;
-      if (next > 21) next = 5;
+      if (next > sp.end) next = sp.start;
       state.hourSim = next;
       render();
     }, 100);
@@ -1980,7 +2142,10 @@ function exportCsv() {
   var rows = [
     ['Solar Expert - Αναφορά Ημέρας'],
     ['Ημέρα Έτους: ' + state.day, 'Γεωγρ. Πλάτος: ' + dec(state.lat, 2) + '°',
+      'Γεωγρ. Μήκος: ' + dec(state.lon, 2) + '°E',
       'Σύστημα: ' + (state.mode === 'pv' ? 'Φωτοβολταϊκό' : 'Ηλιακός Συλλέκτης')],
+    ['Ώρες: ώρα Ελλάδας (' + timeModeText(state.day) + ')',
+      'Θερινή ώρα: ' + (state.dstEnabled ? 'αυτόματη' : 'απενεργοποιημένη')],
     ['Κλίση Πάνελ: ' + state.panelTilt + '°', 'Προσανατολισμός: ' + state.panelAz + '°',
       'Σκίαση: ' + shadeParamsText()],
     [(state.mode === 'pv' ? 'Ισχύς: ' + state.pVal + ' W' : 'Συλλέκτης: ' + state.pVal + ' τ.μ.'),
@@ -2015,7 +2180,9 @@ function reportHtml() {
     '.foot{font-size:11px;color:#666;margin-top:16px}</style></head><body>' +
     '<h1>Solar Expert — Αναφορά</h1><div class="meta">' +
     '<div>Ημέρα Έτους: <b>' + state.day + '</b> (' + dateFromDay(state.day) + ')</div>' +
-    '<div>Γεωγρ. Πλάτος: <b>' + fmtNum(state.lat, 2) + '°</b></div>' +
+    '<div>Γεωγρ. Πλάτος: <b>' + fmtNum(state.lat, 2) + '°</b> | Μήκος: <b>' + fmtNum(state.lon, 2) + '°E</b></div>' +
+    '<div>Ώρες: <b>ώρα Ελλάδας (' + timeModeText(state.day) + ')</b> | Θερινή ώρα: <b>' +
+    (state.dstEnabled ? 'αυτόματη' : 'απενεργοποιημένη') + '</b></div>' +
     '<div>Σύστημα: <b>' + (state.mode === 'pv' ? 'Φωτοβολταϊκό' : 'Ηλιακός Συλλέκτης') + '</b></div>' +
     '<div>Κλίση: <b>' + state.panelTilt + '°</b> | Προσ/σμός: <b>' + state.panelAz + '°</b></div>' +
     '<div>Σκίαση: <b>' + shadeParamsText() + '</b></div>' +
@@ -2026,7 +2193,7 @@ function reportHtml() {
     '<div class="summary">Συνολική Ενέργεια: ' + fmtNum(lastDayData.totalEnergy, 3) +
     ' kWh &nbsp;|&nbsp; Κέρδος Ημέρας: ' + fmtNum(lastDayData.totalEnergy * state.kwhPrice, 2) + ' €</div>' +
     '<table><thead><tr><th>Ώρα</th><th>Ισχύς (W)</th></tr></thead><tbody>' + rows + '</tbody></table>' +
-    '<p class="foot">Solar Expert v1.0 — Ταχμαζίδης Γιώργος, 4/2026 · Απλοποιημένο αστρονομικό μοντέλο (±2° ακρίβεια), ηλιακή ώρα.</p>' +
+    '<p class="foot">Solar Expert v1.0 — Ταχμαζίδης Γιώργος, 4/2026 · Απλοποιημένο αστρονομικό μοντέλο (Spencer), ώρες σε ώρα Ελλάδας με ακρίβεια λίγων λεπτών.</p>' +
     '</body></html>';
 }
 function exportPdf() {
@@ -2095,9 +2262,19 @@ function renderProjectList() {
 function loadProject(proj) {
   if (!proj || !proj.state) return;
   var saved = proj.state;
+  // Παλιά έργα (πριν τις πραγματικές ώρες): μήκος Θεσσαλονίκης, θερινή ώρα
+  // ενεργή, και η αποθηκευμένη ώρα ήταν ηλιακή — μετατρέπεται σε ώρα ρολογιού
+  // ώστε ο ήλιος να μείνει στην ίδια θέση.
+  var isOld = saved.lon == null && saved.dstEnabled == null;
+  if (saved.lon == null) state.lon = 22.94;
+  if (saved.dstEnabled == null) state.dstEnabled = true;
   Object.keys(state).forEach(function (key) {
     if (saved[key] != null && typeof saved[key] === typeof state[key]) state[key] = saved[key];
   });
+  if (isOld && typeof saved.hourSim === 'number') {
+    state.hourSim = solarToClock(state.day, saved.hourSim);
+  }
+  state.hourSim = clamp(state.hourSim, 4, 22);
   if (typeof saved.altTilt === 'number') {
     altTilt = clamp(saved.altTilt, 0, 90);
     $('in-altTilt').value = altTilt;
@@ -2128,7 +2305,8 @@ function buildInfoFeatures() {
     ['Ενεργειακή Ανάλυση', 'Υπολογισμός στιγμιαίας ισχύος & συνολικής ημερήσιας ενέργειας (kWh)'],
     ['Σκίαση σε μέτρα', 'Ύψος πάνελ, ύψος εμποδίου και απόσταση — η γωνία σκίασης υπολογίζεται μόνη της (ή κατευθείαν με γωνία)'],
     ['Καιρός', 'Επίδραση συννεφιάς στην παραγόμενη ενέργεια'],
-    ['Γεωκωδικοποίηση', 'Αυτόματη εύρεση συντεταγμένων από όνομα πόλης'],
+    ['Πραγματικές ώρες', 'Ώρα Ελλάδας από γεωγραφικό μήκος & εξίσωση χρόνου, με τικ θερινής ώρας (αν καταργηθεί, το ξετικάρεις)'],
+    ['Θέση GPS & πόλη', '«Η θέση μου (GPS)» για την ακριβή θέση σου, ή αναζήτηση πόλης για έλεγχο / σχεδιασμό αλλού'],
     ['Οικονομική Εκτίμηση', 'Υπολογισμός ημερήσιου κέρδους και απόσβεσης βάσει τιμής kWh και δικού σου κόστους'],
     ['Έργα', 'Αποθήκευση, φόρτωση και διαγραφή σεναρίων με όνομα, σε αυτή τη συσκευή'],
     ['Εξαγωγή', 'CSV για Excel και αναφορά για εκτύπωση / PDF']
